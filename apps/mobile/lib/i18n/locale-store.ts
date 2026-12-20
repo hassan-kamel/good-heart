@@ -5,7 +5,7 @@ import {
   type Locale,
 } from '@good-heart/core';
 
-const STORAGE_KEY = 'sidq.locale.v1';
+const STORAGE_KEY = 'goodheart.locale.v1';
 
 type Listener = () => void;
 

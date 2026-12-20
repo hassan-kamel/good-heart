@@ -12,7 +12,7 @@ export type ResolvedLocation = {
 
 export type LocationPermission = 'granted' | 'denied' | 'undetermined';
 
-const STORAGE_KEY = 'sidq.prayer-location.v1';
+const STORAGE_KEY = 'goodheart.prayer-location.v1';
 
 type SyncStore = {
   getItem(key: string): string | null;
