@@ -1,8 +1,8 @@
+import { MUSHAF_PAGES } from '@good-heart/core';
 import type { QuranMilestones } from '../types';
 import type { LocalContext } from './context';
 
-/** Standard Madani mushaf: 604 pages, about 20 pages per juz. */
-const MUSHAF_PAGES = 604;
+/** About 20 pages per juz of the Madani mushaf. */
 const JUZ_PAGES = 20;
 
 const QURAN_MILESTONES = [

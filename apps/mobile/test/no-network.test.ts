@@ -43,3 +43,21 @@ test('no app source talks to the network', () => {
   }
   assert.deepEqual(problems, []);
 });
+
+test('no social feature is left outside the copy catalogs', () => {
+  const social = /circle|leaderboard|khatmClaim/i;
+  const hits = files
+    .map((file) => relative(root, file))
+    .filter(
+      (rel) => /^(app|lib)\//.test(rel) && !rel.startsWith('lib/i18n/catalog'),
+    )
+    .filter((rel) => {
+      // SVG <Circle> shapes are drawings, not the old circles feature.
+      const text = readFileSync(join(root, rel), 'utf8').replace(
+        /\b(Animated)?Circle\b/g,
+        '',
+      );
+      return social.test(text);
+    });
+  assert.deepEqual(hits, []);
+});

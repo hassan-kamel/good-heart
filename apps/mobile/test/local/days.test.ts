@@ -40,7 +40,6 @@ test('profile is created on first read with the device time zone', async () => {
   assert.equal(me.timeZone, 'Asia/Riyadh');
   assert.equal(me.isPublic, false);
   assert.equal(me.email, '');
-  assert.equal(me.features?.circleGoals, undefined);
 });
 
 test('missed fard scores -15 with 0 XP', async () => {

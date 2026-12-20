@@ -1,8 +1,8 @@
 {
   "expo": {
     "name": "قلب سليم",
-    "slug": "sidq",
-    "scheme": "sidq",
+    "slug": "goodheart",
+    "scheme": "goodheart",
     "version": "0.0.1",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
@@ -29,30 +29,20 @@
     ],
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "app.sidq.mobile",
+      "bundleIdentifier": "app.goodheart.mobile",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
-      "package": "app.sidq.mobile",
+      "package": "app.goodheart.mobile",
       "permissions": ["android.permission.RECORD_AUDIO"]
-    },
-    "web": {
-      "bundler": "metro",
-      "output": "static"
     },
     "experiments": {
       "typedRoutes": true
     },
     "extra": {
-      "supportsRTL": true,
-      "apiUrl": "https://sidq-api-at5o.onrender.com",
-      "router": {
-        "asyncRoutes": {
-          "web": true
-        }
-      }
+      "supportsRTL": true
     }
   }
 }
