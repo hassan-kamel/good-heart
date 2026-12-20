@@ -1,6 +1,7 @@
 import type { DayItems } from '@good-heart/core';
 import { voiceAvailable } from '../asr';
 import type { HistoryGranularity, MeData } from '../types';
+import { exportBackup, importBackup, type Backup } from './backup';
 import { getBadges, markBadgesSeen as markSeen } from './badges';
 import { LocalError, type LocalContext } from './context';
 import {
@@ -92,4 +93,16 @@ export async function eraseAllData(): Promise<void> {
     for (const table of [...V1_TABLES].reverse())
       await tx.run(`DELETE FROM ${table}`);
   });
+}
+
+/** Every record on this phone, ready to write to a file. */
+export const exportData = async (): Promise<Backup> =>
+  exportBackup(await local());
+
+/** Replaces every record with a checked backup; a failure leaves the old data. */
+export async function restoreData(backup: Backup): Promise<void> {
+  const ctx = await local();
+  await importBackup(ctx, backup);
+  await syncTimeZone(ctx);
+  await sealPriorDays(ctx);
 }

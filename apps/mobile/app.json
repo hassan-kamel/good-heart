@@ -25,7 +25,8 @@
         {
           "locationWhenInUsePermission": "يستخدم قلب سليم موقعك لحساب مواقيت الصلاة في مدينتك."
         }
-      ]
+      ],
+      "expo-sharing"
     ],
     "ios": {
       "supportsTablet": false,

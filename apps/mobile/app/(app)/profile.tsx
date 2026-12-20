@@ -45,6 +45,7 @@ import {
   fetchQuranMilestones,
   markBadgesSeen,
 } from '../../lib/local';
+import { BackupSection } from '../../components/backup-section';
 import { copy } from '../../lib/copy';
 import { useDay } from '../../lib/day-store';
 import { appFonts } from '../../lib/fonts';
@@ -520,6 +521,7 @@ export default function ProfileScreen() {
   );
 }
 
+/** Backup, restore and erase: everything about the data on this phone. */
 function AccountDataCard({ onErased }: { onErased: () => void }) {
   const [eraseOpen, setEraseOpen] = useState(false);
   const [confirm, setConfirm] = useState('');
@@ -553,6 +555,7 @@ function AccountDataCard({ onErased }: { onErased: () => void }) {
         <Icon name="shield" size={18} color={colors.accent} />
       </View>
       <Meta>{copy.accountDataHint}</Meta>
+      <BackupSection onRestored={onErased} />
       {!eraseOpen ? (
         <GhostButton
           icon="lock"

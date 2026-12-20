@@ -105,23 +105,37 @@ export const catalogEn = {
     'Arabic is the default and keeps right-to-left layout. English switches interface copy.',
   languageRestart: 'Reopen the app to fully apply layout direction.',
 
+  // Your data on this phone: backup, restore and erase
   accountData: 'Your data',
   accountDataHint:
-    'Download a private JSON export of your record, or permanently erase the account after confirmation.',
-  exportData: 'Export my data',
-  exportDataBusy: 'Preparing export…',
-  exportDataDone: 'Export file is ready.',
-  exportDataFailed: 'Could not export your data. Try again.',
-  eraseAccount: 'Delete account',
+    'Your whole record lives on this phone only. Save a copy to a file, restore one, or erase everything.',
+  backupExport: 'Save a copy to a file',
+  backupExportBusy: 'Preparing the file…',
+  backupExportDone: 'The backup file is ready.',
+  backupExportFailed: 'Could not save the backup. Try again.',
+  backupExemptionsNote: 'The file includes your exemption days',
+  backupImport: 'Restore from a file',
+  backupImportSummary: (first: string, last: string, days: number) =>
+    `The file holds ${days} days, from ${first} to ${last}. Restoring replaces everything on this phone.`,
+  backupImportEmpty:
+    'The file holds no days. Restoring replaces everything on this phone.',
+  backupImportConfirm: 'Replace my data with this file',
+  backupImportCancel: 'Cancel',
+  backupImportBusy: 'Restoring…',
+  backupImportDone: 'Restored.',
+  backupImportFailed: 'Could not restore. Your data is unchanged.',
+  backupInvalid: 'This is not a Qalb Saleem backup file.',
+  backupNewer:
+    'This file comes from a newer app version. Update the app and try again.',
+  eraseAccount: 'Erase all data',
   eraseAccountHint:
-    'Removes worship history, exemptions, and sessions. This cannot be undone.',
-  eraseAccountConfirmLabel: 'Type DELETE_ACCOUNT to confirm',
-  eraseAccountConfirmToken: 'DELETE_ACCOUNT',
-  eraseAccountCta: 'Delete my account permanently',
-  eraseAccountBusy: 'Deleting…',
-  eraseAccountFailed:
-    'Could not delete the account. Check the confirmation phrase and try again.',
-  eraseAccountCancel: 'Keep account',
+    'Removes worship history and exemptions from this phone. Only a backup file can bring them back.',
+  eraseAccountConfirmLabel: 'Type DELETE to confirm',
+  eraseAccountConfirmToken: 'DELETE',
+  eraseAccountCta: 'Erase everything',
+  eraseAccountBusy: 'Erasing…',
+  eraseAccountFailed: 'Could not erase. Try again.',
+  eraseAccountCancel: 'Keep my data',
 
   prayerTimes: 'Prayer times',
   prayerTimesHint: 'Informational only · does not affect logging or scoring',

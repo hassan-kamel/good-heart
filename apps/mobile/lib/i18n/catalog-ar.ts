@@ -106,23 +106,36 @@ export const catalogAr = {
     'العربية الافتراضية مع اتجاه من اليمين لليسار. الإنجليزية للواجهة فقط.',
   languageRestart: 'أعد فتح التطبيق لتطبيق اتجاه الواجهة بالكامل.',
 
-  // Account export & erasure (Lane F / SID-28)
+  // Your data on this phone: backup, restore and erase
   accountData: 'بياناتك',
   accountDataHint:
-    'صدّر نسخة JSON من سجلك الخاص، أو احذف الحساب نهائيًا بعد التأكيد.',
-  exportData: 'تصدير بياناتي',
-  exportDataBusy: 'جارٍ التصدير…',
-  exportDataDone: 'تم تحضير ملف التصدير.',
-  exportDataFailed: 'تعذّر تصدير البيانات. حاول مرة أخرى.',
-  eraseAccount: 'حذف الحساب',
+    'كل سجلك محفوظ على هذا الجهاز فقط. احفظ نسخة في ملف، أو استعدها، أو امسح كل شيء.',
+  backupExport: 'حفظ نسخة في ملف',
+  backupExportBusy: 'جارٍ تحضير الملف…',
+  backupExportDone: 'تم تحضير ملف النسخة.',
+  backupExportFailed: 'تعذّر حفظ النسخة. حاول مرة أخرى.',
+  backupExemptionsNote: 'يحتوي الملف على أيام الإعفاء',
+  backupImport: 'استعادة من ملف',
+  backupImportSummary: (first: string, last: string, days: number) =>
+    `الملف فيه ${days} يومًا، من ${first} إلى ${last}. الاستعادة تستبدل كل ما على هذا الجهاز.`,
+  backupImportEmpty:
+    'الملف لا يحتوي على أيام. الاستعادة تستبدل كل ما على هذا الجهاز.',
+  backupImportConfirm: 'استبدل بياناتي بهذا الملف',
+  backupImportCancel: 'إلغاء',
+  backupImportBusy: 'جارٍ الاستعادة…',
+  backupImportDone: 'تمت الاستعادة.',
+  backupImportFailed: 'تعذّرت الاستعادة، وبقيت بياناتك كما كانت.',
+  backupInvalid: 'هذا ليس ملف نسخة من قلب سليم.',
+  backupNewer: 'هذا الملف من إصدار أحدث من التطبيق. حدّث التطبيق ثم حاول.',
+  eraseAccount: 'مسح كل البيانات',
   eraseAccountHint:
-    'يحذف سجل العبادة والإعفاءات والجلسات. لا يمكن التراجع بعد التأكيد.',
-  eraseAccountConfirmLabel: 'اكتب DELETE_ACCOUNT للتأكيد',
-  eraseAccountConfirmToken: 'DELETE_ACCOUNT',
-  eraseAccountCta: 'احذف حسابي نهائيًا',
-  eraseAccountBusy: 'جارٍ الحذف…',
-  eraseAccountFailed: 'تعذّر حذف الحساب. تحقق من عبارة التأكيد وحاول مرة أخرى.',
-  eraseAccountCancel: 'إبقاء الحساب',
+    'يمسح سجل العبادة والإعفاءات من هذا الجهاز. لا يمكن التراجع إلا من ملف نسخة.',
+  eraseAccountConfirmLabel: 'اكتب DELETE للتأكيد',
+  eraseAccountConfirmToken: 'DELETE',
+  eraseAccountCta: 'امسح كل شيء',
+  eraseAccountBusy: 'جارٍ المسح…',
+  eraseAccountFailed: 'تعذّر المسح. حاول مرة أخرى.',
+  eraseAccountCancel: 'إبقاء البيانات',
 
   // Prayer times (informational)
   prayerTimes: 'مواقيت الصلاة',
