@@ -43,7 +43,7 @@ export default function TallyScreen() {
   const text = draft?.text ?? '';
   const focus =
     draft?.focus && FARD_KEYS.includes(draft.focus) ? draft.focus : undefined;
-  const { day, me, loading, save, pendingCount, rejectedCount } = useDay();
+  const { day, me, loading, save } = useDay();
   const insets = useSafeAreaInsets();
   const [excluded, setExcluded] = useState<Set<string>>(new Set());
   const [saving, setSaving] = useState(false);
@@ -167,16 +167,6 @@ export default function TallyScreen() {
         />
         <View style={styles.pad}>
           {locked ? <Banner icon="lock">{copy.dayLocked}</Banner> : null}
-          {rejectedCount > 0 ? (
-            <Banner tone="negative" icon="lock">
-              {copy.dayLockedRejected}
-            </Banner>
-          ) : null}
-          {pendingCount > 0 && rejectedCount === 0 ? (
-            <Banner tone="accent" icon="clock">
-              {copy.offlinePending(pendingCount)}
-            </Banner>
-          ) : null}
           {error ? <Banner tone="negative">{error}</Banner> : null}
 
           <Card>

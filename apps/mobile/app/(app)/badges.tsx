@@ -34,12 +34,12 @@ import {
   ProgressBar,
   ScreenHeader,
 } from '../../components/ui';
-import { fetchBadges, markBadgesSeen } from '../../lib/api';
+import { fetchBadges, markBadgesSeen } from '../../lib/local';
 import { copy } from '../../lib/copy';
 import { appFonts } from '../../lib/fonts';
 import { haptic } from '../../lib/haptics';
 import type { BadgeGroup, BadgeListItem } from '../../lib/types';
-import { useRemote } from '../../lib/use-remote';
+import { useLoad } from '../../lib/use-load';
 
 type Filter = 'all' | BadgeGroup | 'secret';
 const FILTERS: readonly Filter[] = [
@@ -70,7 +70,7 @@ function order(a: BadgeListItem, b: BadgeListItem): number {
 /** «الشارات»: every badge, filters by category, and the Fajr ladder. */
 export default function BadgesScreen() {
   const insets = useSafeAreaInsets();
-  const { data, error, loading, reload } = useRemote(fetchBadges, []);
+  const { data, error, loading, reload } = useLoad(fetchBadges, []);
   const [filter, setFilter] = useState<Filter>('all');
   const [open, setOpen] = useState<BadgeListItem | null>(null);
   const [refreshing, setRefreshing] = useState(false);

@@ -63,7 +63,7 @@ import { formatPoints, longDateAr } from '../../lib/format';
 const QADA_MAX = 5;
 
 export default function ManualCheckScreen() {
-  const { day, me, loading, save, pendingCount, rejectedCount } = useDay();
+  const { day, me, loading, save } = useDay();
   const insets = useSafeAreaInsets();
   const [draft, setDraft] = useState<DayItems>(day?.items ?? {});
   const [dirty, setDirty] = useState(false);
@@ -169,16 +169,6 @@ export default function ManualCheckScreen() {
 
         <View style={styles.pad}>
           {locked ? <Banner icon="lock">{copy.dayLocked}</Banner> : null}
-          {rejectedCount > 0 ? (
-            <Banner tone="negative" icon="lock">
-              {copy.dayLockedRejected}
-            </Banner>
-          ) : null}
-          {pendingCount > 0 && rejectedCount === 0 ? (
-            <Banner tone="accent" icon="clock">
-              {copy.offlinePending(pendingCount)}
-            </Banner>
-          ) : null}
           {error ? <Banner tone="negative">{error}</Banner> : null}
 
           <Card style={styles.progress}>

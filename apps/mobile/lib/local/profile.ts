@@ -60,6 +60,7 @@ export async function getProfile(ctx: LocalContext): Promise<MeData> {
     quranTier: p.quranTier,
     email: '',
     memberSince: p.createdAt,
+    onboarded: p.onboarded,
     features: { quests: true, garden: true },
   };
 }

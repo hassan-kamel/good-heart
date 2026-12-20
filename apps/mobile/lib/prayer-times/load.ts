@@ -1,14 +1,9 @@
 import type { PrayerTimesResponse } from '@good-heart/core';
-import { fetchPrayerTimes } from '../api';
-import { readCachedPrayerTimes, writeCachedPrayerTimes } from './cache';
+import { readCachedPrayerTimes } from './cache';
 import { computedPrayerTimes } from './compute';
 import type { ResolvedLocation } from './location';
 
-/**
- * Times for one place and day, computed on the device first: instant, offline
- * and the same convention as the API. Used while the API answers or when it
- * cannot.
- */
+/** Times for one place and day, computed on the device: instant and offline. */
 export function localPrayerTimes(
   date: string,
   location: ResolvedLocation,
@@ -29,26 +24,10 @@ export function localPrayerTimes(
   );
 }
 
-/** Live times from the API, cached; falls back to the local result. Never throws. */
+/** The same times as `localPrayerTimes`, behind the async shape callers use. Never throws. */
 export async function loadPrayerTimes(
   date: string,
   location: ResolvedLocation,
 ): Promise<PrayerTimesResponse> {
-  try {
-    const live = await fetchPrayerTimes({
-      lat: location.lat,
-      lng: location.lng,
-      date,
-    });
-    // The API's own fallback is a fixed Cairo table: the device does better.
-    if (live.source === 'fallback') return localPrayerTimes(date, location);
-    const normalized: PrayerTimesResponse = {
-      ...live,
-      locationSource: location.locationSource,
-    };
-    writeCachedPrayerTimes(normalized);
-    return normalized;
-  } catch {
-    return localPrayerTimes(date, location);
-  }
+  return localPrayerTimes(date, location);
 }

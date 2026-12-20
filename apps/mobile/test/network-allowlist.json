@@ -1,0 +1,5 @@
+{
+  "files": {
+    "lib/sound-credits.ts": "Credit links shown on the credits screen; never fetched."
+  }
+}

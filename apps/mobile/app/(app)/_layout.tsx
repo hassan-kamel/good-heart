@@ -1,14 +1,13 @@
-import { Redirect, Tabs } from 'expo-router';
+import { Tabs, router, usePathname } from 'expo-router';
+import { useEffect } from 'react';
 import { RewardHost } from '../../components/reward-host';
 import { SidqTabBar, type TabItem } from '../../components/tab-bar';
-import { LoadingBlock } from '../../components/ui';
-import { authClient } from '../../lib/auth-client';
 import { useCopy } from '../../lib/i18n/locale-context';
 import { DayProvider, useDay } from '../../lib/day-store';
 import { missedPrayers } from '../../lib/day-model';
 
 /**
- * Five labelled tabs: اليوم · المراجعة · التسجيل · السجل · المجموعات.
+ * Four labelled tabs: اليوم · المراجعة · التسجيل · السجل.
  * Review and record are focused flows (no menu). Profile opens from the
  * header avatar and keeps the menu with no tab selected. Everything else is
  * a pushed screen without the menu.
@@ -19,12 +18,6 @@ function tabItems(copy: ReturnType<typeof useCopy>): readonly TabItem[] {
     { name: 'tally', label: copy.review, icon: 'review', focusedFlow: true },
     { name: 'record', label: copy.record, icon: 'mic', focusedFlow: true },
     { name: 'history', label: copy.history, icon: 'bars' },
-    {
-      name: 'groups',
-      label: copy.groups,
-      icon: 'users',
-      aliases: ['leaderboard', 'circle/[id]'],
-    },
   ];
 }
 
@@ -37,23 +30,10 @@ const HIDDEN = [
   'quests',
   'garden',
   'onboarding',
-  'leaderboard',
   'profile',
-  'circle/[id]',
 ] as const;
 
 export default function AppLayout() {
-  const copy = useCopy();
-  const { data: session, isPending } = authClient.useSession();
-
-  if (isPending) {
-    return <LoadingBlock label={copy.loading} />;
-  }
-
-  if (!session) {
-    return <Redirect href="/(auth)/sign-in" />;
-  }
-
   return (
     <DayProvider>
       <AppTabs />
@@ -63,7 +43,15 @@ export default function AppLayout() {
 
 function AppTabs() {
   const copy = useCopy();
-  const { day } = useDay();
+  const { day, me } = useDay();
+  const pathname = usePathname();
+  const needsWelcome = me?.onboarded === false;
+  useEffect(() => {
+    // First launch: the welcome screen once, before anything else.
+    if (needsWelcome && !pathname.endsWith('/onboarding')) {
+      router.replace('/(app)/onboarding');
+    }
+  }, [needsWelcome, pathname]);
   const missed = day ? missedPrayers(day.items).length : 0;
   const items = tabItems(copy);
 

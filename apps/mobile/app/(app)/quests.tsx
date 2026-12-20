@@ -23,7 +23,7 @@ import {
   ScreenHeader,
   SecondaryButton,
 } from '../../components/ui';
-import { ApiError, fetchQuests, pickQuest } from '../../lib/api';
+import { LocalError, fetchQuests, pickQuest } from '../../lib/local';
 import { copy } from '../../lib/copy';
 import { useDay } from '../../lib/day-store';
 import { appFonts } from '../../lib/fonts';
@@ -58,7 +58,7 @@ export default function QuestsScreen() {
       setActive(data.active);
       setCompleted(data.completed);
     } catch (err) {
-      if (err instanceof ApiError && err.code === 'feature_disabled') {
+      if (err instanceof LocalError && err.code === 'feature_disabled') {
         setOffers([]);
         setActive([]);
         setCompleted([]);

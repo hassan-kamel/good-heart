@@ -23,7 +23,7 @@ import {
   ProgressBar,
   ScreenHeader,
 } from '../../components/ui';
-import { ApiError, fetchGarden } from '../../lib/api';
+import { LocalError, fetchGarden } from '../../lib/local';
 import { copy } from '../../lib/copy';
 import { useDay } from '../../lib/day-store';
 import { appFonts } from '../../lib/fonts';
@@ -56,7 +56,7 @@ export default function GardenScreen() {
       const data = await fetchGarden();
       setGarden(data);
     } catch (err) {
-      if (err instanceof ApiError && err.code === 'feature_disabled') {
+      if (err instanceof LocalError && err.code === 'feature_disabled') {
         setGarden(null);
       } else {
         setError(err instanceof Error ? err.message : copy.gardenLoadFailed);

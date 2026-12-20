@@ -138,6 +138,8 @@ export type MeData = {
   quranTier: number;
   email: string;
   memberSince?: string;
+  /** False until the first-launch welcome is done. */
+  onboarded?: boolean;
   /** Depth cut flags from the API; absent on older builds. */
   features?: {
     quests?: boolean;
