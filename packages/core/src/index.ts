@@ -305,3 +305,18 @@ export {
   type PrayerTimesResponse,
   type PrayerTimeFardKey,
 } from './prayer-times/types.js';
+
+// Days (moved from the server so the app can run them offline)
+export {
+  localDateString,
+  isDateLocked,
+  isFutureDate,
+  isValidCivilDate,
+  daysBetweenInclusive,
+} from './days/local-date.js';
+export {
+  flattenDayItems,
+  unflattenDayItems,
+  mergeDayItems,
+  type DayItemRow,
+} from './days/day-items-mapper.js';
