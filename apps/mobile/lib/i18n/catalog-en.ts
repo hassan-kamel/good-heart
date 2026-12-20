@@ -206,10 +206,6 @@ export const catalogEn = {
     'e.g. I prayed Dhuhr in jama’ah with both sunnahs, and read five pages…',
   speechUnavailable:
     'Speech recognition is not available on this device. Type what you did and we will extract acts the same way.',
-  speechConsentTitle: 'Before you speak',
-  speechConsentBody:
-    'Your device or browser turns your voice into text with its speech service, which may send audio to the provider. We do not keep the audio, and we extract acts from the text on your device.',
-  speechConsentAccept: 'Agree and start',
   speechFailed: 'Speech recognition failed. Try again or type what you did.',
   speechPermissionDenied:
     'Microphone permission was denied. You can type your recap the same way.',

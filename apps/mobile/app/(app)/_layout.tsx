@@ -12,13 +12,18 @@ import { missedPrayers } from '../../lib/day-model';
  * header avatar and keeps the menu with no tab selected. Everything else is
  * a pushed screen without the menu.
  */
-function tabItems(copy: ReturnType<typeof useCopy>): readonly TabItem[] {
-  return [
+function tabItems(
+  copy: ReturnType<typeof useCopy>,
+  voiceOn: boolean,
+): readonly TabItem[] {
+  const all: TabItem[] = [
     { name: 'today', label: copy.today, icon: 'home' },
     { name: 'tally', label: copy.review, icon: 'review', focusedFlow: true },
     { name: 'record', label: copy.record, icon: 'mic', focusedFlow: true },
     { name: 'history', label: copy.history, icon: 'bars' },
   ];
+  // No on-device recognition on this phone: no record tab, manual stays.
+  return voiceOn ? all : all.filter((item) => item.name !== 'record');
 }
 
 const HIDDEN = [
@@ -53,7 +58,9 @@ function AppTabs() {
     }
   }, [needsWelcome, pathname]);
   const missed = day ? missedPrayers(day.items).length : 0;
-  const items = tabItems(copy);
+  const voiceOn = me?.features?.voice === true;
+  const items = tabItems(copy, voiceOn);
+  const hidden = voiceOn ? HIDDEN : [...HIDDEN, 'record'];
 
   return (
     <>
@@ -77,7 +84,7 @@ function AppTabs() {
         {items.map((item) => (
           <Tabs.Screen key={item.name} name={item.name} />
         ))}
-        {HIDDEN.map((name) => (
+        {hidden.map((name) => (
           <Tabs.Screen key={name} name={name} options={{ href: null }} />
         ))}
       </Tabs>

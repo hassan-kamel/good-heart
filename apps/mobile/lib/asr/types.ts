@@ -1,9 +1,6 @@
 /**
- * Pluggable on-device ASR ports (plans/09-voice-and-extraction.md).
- *
- * Audio never leaves the app through Sidq APIs. Implementations may still
- * use an OS engine that processes audio on-device or (with consent) in the
- * vendor cloud - that is disclosed via `needsConsent`.
+ * Pluggable on-device ASR ports. Audio never leaves the phone: a port is
+ * available only when recognition runs on the device itself.
  */
 
 export type AsrHandlers = {
@@ -24,8 +21,6 @@ export type AsrSession = {
 export type StreamingAsrPort = {
   /** True when this port can start a recognition session. */
   available(): boolean;
-  /** True when recognition may leave the device (needs explicit consent). */
-  needsConsent(): boolean;
   /** Stable id for debugging / optional transcript provider field. */
   readonly provider: string;
   start(handlers: AsrHandlers): AsrSession | null;

@@ -14,7 +14,6 @@ export function createMockAsr(transcript = MOCK_ASR_FIXTURE): StreamingAsrPort {
   return {
     provider: 'mock-asr',
     available: () => true,
-    needsConsent: () => false,
     start(handlers) {
       let cancelled = false;
       queueMicrotask(() => {

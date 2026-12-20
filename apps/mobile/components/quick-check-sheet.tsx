@@ -25,7 +25,6 @@ import { setRecapDraft } from '../lib/recap-draft';
 import { formatTimer, useVoiceCapture } from '../lib/use-voice';
 import { candidatePoints, describeCandidate } from '../lib/voice';
 import type { QuranTierPages } from '@good-heart/core';
-import { SpeechConsent } from './speech-consent';
 import {
   Chip,
   HighlightedText,
@@ -170,11 +169,6 @@ export function QuickCheckSheet({
             </View>
           </View>
         </View>
-        <SpeechConsent
-          visible={voice.askConsent}
-          onAccept={voice.acceptConsent}
-          onDecline={voice.declineConsent}
-        />
       </View>
     </Modal>
   );

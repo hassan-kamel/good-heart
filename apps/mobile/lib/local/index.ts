@@ -1,5 +1,6 @@
 import type { DayItems } from '@good-heart/core';
-import type { HistoryGranularity } from '../types';
+import { voiceAvailable } from '../asr';
+import type { HistoryGranularity, MeData } from '../types';
 import { getBadges, markBadgesSeen as markSeen } from './badges';
 import { LocalError, type LocalContext } from './context';
 import {
@@ -55,9 +56,15 @@ export async function catchUp(): Promise<void> {
   await sealPriorDays(ctx);
 }
 
-export const fetchMe = async () => getProfile(await local());
-export const updateProfile = async (patch: ProfilePatch) =>
-  patchProfile(await local(), patch);
+/** The profile, with voice on only when this phone recognizes speech offline. */
+export async function fetchMe(): Promise<MeData> {
+  const me = await getProfile(await local());
+  return { ...me, features: { ...me.features, voice: voiceAvailable() } };
+}
+export async function updateProfile(patch: ProfilePatch): Promise<MeData> {
+  await patchProfile(await local(), patch);
+  return fetchMe();
+}
 export const fetchToday = async () => getToday(await local());
 export const fetchDay = async (date: string) => getDay(await local(), date);
 export const patchDayItems = async (date: string, items: DayItems) =>

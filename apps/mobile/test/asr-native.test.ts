@@ -2,10 +2,41 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { speechRecognitionLang } from '../lib/asr/locale';
 import { createMockAsr } from '../lib/asr/mock';
-import { createNativeAsrForTest } from '../lib/asr/native-test-double';
+import { createNativeAsr, type SpeechModule } from '../lib/asr/native';
 import { setLocale } from '../lib/i18n/locale-store';
 
-describe('ASR locale + native fallbacks', () => {
+type Listener = (payload: Record<string, unknown>) => void;
+
+function fakeSpeech(options: {
+  available?: boolean;
+  onDevice?: boolean;
+  granted?: boolean;
+}) {
+  const listeners = new Map<string, Listener[]>();
+  const starts: Parameters<SpeechModule['start']>[0][] = [];
+  const mod: SpeechModule = {
+    isRecognitionAvailable: () => options.available ?? true,
+    supportsOnDeviceRecognition: () => options.onDevice ?? true,
+    requestPermissionsAsync: async () => ({ granted: options.granted ?? true }),
+    start: (opts) => {
+      starts.push(opts);
+    },
+    stop: () => undefined,
+    abort: () => undefined,
+    addListener: (event, listener) => {
+      listeners.set(event, [...(listeners.get(event) ?? []), listener]);
+      return { remove: () => undefined };
+    },
+  };
+  const emit = (event: string, payload: Record<string, unknown>) => {
+    for (const l of listeners.get(event) ?? []) l(payload);
+  };
+  return { mod, starts, emit };
+}
+
+const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+describe('on-device voice only', () => {
   test('speechRecognitionLang is Arabic-first and EN when locale is English', () => {
     setLocale('ar');
     assert.equal(speechRecognitionLang(), 'ar-SA');
@@ -15,47 +46,57 @@ describe('ASR locale + native fallbacks', () => {
     setLocale('ar');
   });
 
-  test('mock port stays available without mic consent', async () => {
+  test('mock port is available and emits its transcript', async () => {
     const port = createMockAsr('fixture');
     assert.equal(port.available(), true);
-    assert.equal(port.needsConsent(), false);
     const heard = await new Promise<string>((resolve, reject) => {
-      const session = port.start({
-        onText: (text) => resolve(text),
+      port.start({
+        onText: resolve,
         onEnd: () => undefined,
-        onError: (code) => reject(new Error(code)),
+        onError: (c) => reject(new Error(c)),
       });
-      assert.ok(session);
     });
     assert.equal(heard, 'fixture');
   });
 
-  test('native test double: on-device needs no consent and emits transcript', async () => {
-    const port = createNativeAsrForTest({
-      onDevice: true,
-      permissionGranted: true,
-      transcript: 'صليت العصر',
+  test('no on-device support means unavailable', () => {
+    const { mod, starts } = fakeSpeech({ onDevice: false });
+    const port = createNativeAsr(mod);
+    assert.equal(port.available(), false);
+    const session = port.start({
+      onText: () => undefined,
+      onEnd: () => undefined,
+      onError: () => undefined,
     });
+    assert.equal(session, null);
+    assert.equal(starts.length, 0);
+  });
+
+  test('no speech module means unavailable', () => {
+    assert.equal(createNativeAsr(null).available(), false);
+  });
+
+  test('start always passes requiresOnDeviceRecognition: true', async () => {
+    const { mod, starts, emit } = fakeSpeech({});
+    const port = createNativeAsr(mod);
+    assert.equal(port.available(), true);
     assert.equal(port.provider, 'native-on-device');
-    assert.equal(port.needsConsent(), false);
-    const heard = await new Promise<string>((resolve) => {
-      port.start({
-        onText: resolve,
-        onEnd: () => undefined,
-        onError: () => undefined,
-      });
+    const heard: string[] = [];
+    port.start({
+      onText: (t) => heard.push(t),
+      onEnd: () => undefined,
+      onError: () => undefined,
     });
-    assert.equal(heard, 'صليت العصر');
+    await flush();
+    assert.equal(starts.length, 1);
+    assert.equal(starts[0]?.requiresOnDeviceRecognition, true);
+    emit('result', { isFinal: true, results: [{ transcript: 'صليت العصر' }] });
+    assert.deepEqual(heard, ['صليت العصر']);
   });
 
-  test('native test double: OS cloud path asks consent', () => {
-    const port = createNativeAsrForTest({ onDevice: false });
-    assert.equal(port.provider, 'native-os-speech');
-    assert.equal(port.needsConsent(), true);
-  });
-
-  test('native test double: mic denied surfaces not-allowed', async () => {
-    const port = createNativeAsrForTest({ permissionGranted: false });
+  test('mic denied surfaces not-allowed and never starts', async () => {
+    const { mod, starts } = fakeSpeech({ granted: false });
+    const port = createNativeAsr(mod);
     const code = await new Promise<string>((resolve) => {
       port.start({
         onText: () => undefined,
@@ -64,18 +105,11 @@ describe('ASR locale + native fallbacks', () => {
       });
     });
     assert.equal(code, 'not-allowed');
+    assert.equal(starts.length, 0);
   });
 
-  test('unavailable native port returns null session', () => {
-    const port = createNativeAsrForTest({ available: false });
-    assert.equal(port.available(), false);
-    assert.equal(
-      port.start({
-        onText: () => undefined,
-        onEnd: () => undefined,
-        onError: () => undefined,
-      }),
-      null,
-    );
+  test('a port has no consent path', () => {
+    const port = createNativeAsr(fakeSpeech({}).mod);
+    assert.equal('needsConsent' in port, false);
   });
 });
