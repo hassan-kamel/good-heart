@@ -64,7 +64,7 @@ export function todayKey(ctx: LocalContext, profile: ProfileState): string {
   return localDateString(ctx.now(), profile.timeZone);
 }
 
-async function readItems(db: SqlDb, dayId: string): Promise<DayItems> {
+export async function readItems(db: SqlDb, dayId: string): Promise<DayItems> {
   const rows = await db.all<{
     act_key: string;
     outcome: string;
