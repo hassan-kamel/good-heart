@@ -1,0 +1,91 @@
+# Build an unsigned iOS IPA on a macOS runner (expo prebuild + xcodebuild).
+# No Apple account: people sign it themselves to sideload it.
+# - v* tags: the IPA is attached to the GitHub Release.
+# - Manual runs: uploaded as a short-lived workflow artifact only.
+name: iOS IPA Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+concurrency:
+  group: ios-release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+env:
+  HUSKY: '0'
+  LANG: en_US.UTF-8
+  LC_ALL: en_US.UTF-8
+
+jobs:
+  release-ipa:
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - run: npm install --global npm@12.0.2
+
+      - run: npm ci --include=dev
+
+      - name: Build workspace packages for mobile
+        run: npx turbo run build --filter=@good-heart/mobile^...
+
+      - name: Generate iOS native project
+        working-directory: apps/mobile
+        run: npx expo prebuild --platform ios --non-interactive --clean --no-install
+
+      - name: Install pods
+        working-directory: apps/mobile/ios
+        run: pod install
+
+      - name: Archive the release build without signing
+        working-directory: apps/mobile/ios
+        env:
+          NODE_ENV: production
+        run: |
+          WORKSPACE=$(ls -d *.xcworkspace | head -n 1)
+          SCHEME="${WORKSPACE%.xcworkspace}"
+          xcodebuild -workspace "$WORKSPACE" -scheme "$SCHEME" \
+            -archivePath /tmp/qalb-saleem.xcarchive \
+            -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO archive
+
+      - name: Package the IPA
+        run: |
+          APP=$(find /tmp/qalb-saleem.xcarchive/Products/Applications -name '*.app' -maxdepth 1 | head -n 1)
+          test -n "$APP"
+          rm -rf /tmp/ipa && mkdir -p /tmp/ipa/Payload
+          cp -R "$APP" /tmp/ipa/Payload/
+          (cd /tmp/ipa && zip -qry /tmp/qalb-saleem-unsigned.ipa Payload)
+          ls -lh /tmp/qalb-saleem-unsigned.ipa
+          shasum -a 256 /tmp/qalb-saleem-unsigned.ipa
+
+      - name: Upload test IPA artifact
+        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: qalb-saleem-unsigned-ipa
+          path: /tmp/qalb-saleem-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Attach IPA to the GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --verify-tag --title "$TAG" --generate-notes
+          fi
+          gh release upload "$TAG" /tmp/qalb-saleem-unsigned.ipa --clobber
