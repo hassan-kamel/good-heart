@@ -9,7 +9,7 @@
     "export:web": "expo export --platform web --output-dir dist",
     "serve:web": "node scripts/serve-web.mjs",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test test/*.test.ts"
+    "test": "tsx --test \"test/**/*.test.ts\""
   },
   "dependencies": {
     "@better-auth/expo": "1.7.6",
