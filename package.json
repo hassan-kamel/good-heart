@@ -1,0 +1,46 @@
+{
+  "name": "good-heart",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=24.15.0"
+  },
+  "packageManager": "npm@12.0.2",
+  "scripts": {
+    "dev": "turbo run dev",
+    "dev:mobile": "turbo run dev --filter=@good-heart/mobile",
+    "build": "turbo run build",
+    "lint": "eslint apps packages tests scripts eslint.config.mjs lint-staged.config.mjs commitlint.config.mjs .husky/install.mjs",
+    "typecheck": "turbo run typecheck",
+    "test": "node --test tests/*.test.mjs && turbo run test",
+    "format:check": "prettier --check --no-error-on-unmatched-pattern \"apps/**/*.{ts,tsx,js,mjs,cjs,css,json,yml,yaml}\" \"packages/**/*.{ts,tsx,js,mjs,cjs,css,json,yml,yaml}\" \"tests/**/*.{mjs,js,cjs}\" \"scripts/**/*.{mjs,js,cjs}\" \".husky/install.mjs\" \"lint-staged.config.mjs\" \"commitlint.config.mjs\" \"eslint.config.mjs\" \".prettierrc.json\" \"package.json\" \"turbo.json\" \".github/workflows/*.{yml,yaml}\" \"README.md\" \"AGENTS.md\" \"CONTRIBUTING.md\"",
+    "format": "prettier --write --no-error-on-unmatched-pattern \"apps/**/*.{ts,tsx,js,mjs,cjs,css,json,yml,yaml}\" \"packages/**/*.{ts,tsx,js,mjs,cjs,css,json,yml,yaml}\" \"tests/**/*.{mjs,js,cjs}\" \"scripts/**/*.{mjs,js,cjs}\" \".husky/install.mjs\" \"lint-staged.config.mjs\" \"commitlint.config.mjs\" \"eslint.config.mjs\" \".prettierrc.json\" \"package.json\" \"turbo.json\" \".github/workflows/*.{yml,yaml}\" \"README.md\" \"AGENTS.md\" \"CONTRIBUTING.md\"",
+    "commitlint": "commitlint --edit",
+    "expo:check": "cd apps/mobile && expo install --check",
+    "verify": "node scripts/check-staged-em-dash.mjs --all && npm run format:check && npm run lint && npm run typecheck && npm run test && npm run build && npm run expo:check",
+    "precommit": "lint-staged && node scripts/check-staged-state.mjs && node scripts/check-staged-em-dash.mjs && npm run verify",
+    "prepare": "node .husky/install.mjs"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "21.2.4",
+    "@commitlint/config-conventional": "21.2.4",
+    "@eslint/js": "10.0.1",
+    "eslint": "10.11.0",
+    "globals": "17.12.0",
+    "husky": "9.1.7",
+    "lint-staged": "17.5.1",
+    "prettier": "3.9.8",
+    "turbo": "2.11.2",
+    "tsx": "4.23.15",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.70.0"
+  },
+  "overrides": {
+    "react-native-reanimated": "4.5.1",
+    "react-native-worklets": "0.10.1",
+    "react-native-gesture-handler": "2.32.0"
+  }
+}

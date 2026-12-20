@@ -1,0 +1,51 @@
+// Semantic colors from design v2/README.md and design v2/assets/design-v2.css.
+const accent = '#166534';
+
+export const colors = {
+  background: '#F8FAFC',
+  surface: '#FFFFFF',
+  text: '#111827',
+  textSecondary: '#374151',
+  muted: '#4B5563',
+  border: '#E5E7EB',
+  borderSoft: '#F3F4F6',
+  accent,
+  accentBright: '#16A34A',
+  accentHover: '#14532D',
+  accentSoft: 'rgba(22, 163, 74, 0.12)',
+  accentSoftStrong: 'rgba(22, 163, 74, 0.18)',
+  positive: accent,
+  negative: '#B91C1C',
+  negativeSoft: 'rgba(185, 28, 28, 0.08)',
+  gold: '#4ADE80',
+  goldSoft: 'rgba(74, 222, 128, 0.16)',
+  focus: 'rgba(22, 163, 74, 0.24)',
+  onAccent: '#FFFFFF',
+  accentBorder: 'rgba(22, 163, 74, 0.35)',
+  goldBorder: 'rgba(74, 222, 128, 0.65)',
+  negativeBorder: 'rgba(185, 28, 28, 0.26)',
+  // Decorative layer: the 36px grid lines and the falling-leaf tints.
+  gridLine: 'rgba(0, 0, 0, 0.04)',
+  leafBright: '#22C55E',
+  leafPale: '#86EFAC',
+  // Qalb Saleem handoff: the leaf mark, mic gradient and brand surfaces.
+  // Leaf gradient: leafDeep → leafBright → gold. Mic: leafBright → accentBright → leafDeep.
+  leafDeep: '#15803D',
+  brandTint: '#F0FDF4',
+  brandBorder: '#BBF7D0',
+  goldInk: '#14532D',
+  // Medals: gold uses `gold` + `goldInk`.
+  silver: '#E5E7EB',
+  silverInk: '#374151',
+  bronze: '#DCFCE7',
+  bronzeInk: '#9A3412',
+  warn: '#9A3412',
+  warnSoft: '#FFEDD5',
+  amber: '#F59E0B',
+  negativeLine: '#FCA5A5',
+  negativeLineSoft: '#FECACA',
+  negativeTint: '#FEF2F2',
+  recordBright: '#EF4444',
+  placeholder: '#9CA3AF',
+  overlay: 'rgba(17, 24, 39, 0.42)',
+} as const;

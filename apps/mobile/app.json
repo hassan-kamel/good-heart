@@ -1,0 +1,59 @@
+{
+  "expo": {
+    "name": "قلب سليم",
+    "slug": "sidq",
+    "scheme": "sidq",
+    "version": "0.0.1",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-font",
+      "expo-web-browser",
+      "expo-splash-screen",
+      "expo-sqlite",
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "يحتاج قلب سليم إلى الميكروفون لتحويل كلامك إلى نص على الجهاز.",
+          "speechRecognitionPermission": "يحتاج قلب سليم إلى التعرّف على الكلام لتحويل ملخصك اليومي إلى نص محليًا."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "يستخدم قلب سليم موقعك لحساب مواقيت الصلاة في مدينتك."
+        }
+      ]
+    ],
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "app.sidq.mobile",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "app.sidq.mobile",
+      "permissions": ["android.permission.RECORD_AUDIO"]
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "static"
+    },
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "supportsRTL": true,
+      "apiUrl": "https://sidq-api-at5o.onrender.com",
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      }
+    }
+  }
+}
