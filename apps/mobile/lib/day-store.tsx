@@ -87,6 +87,11 @@ export function requestBackup(): void {
   backupScheduler.request();
 }
 
+/** Writes the folder now, after any run already in progress. */
+export function runBackupNow(): Promise<void> {
+  return backupScheduler.runNow();
+}
+
 export function DayProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<DayState>({
     day: null,

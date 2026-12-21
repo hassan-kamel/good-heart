@@ -122,6 +122,9 @@ export const catalogAr = {
   restoreOfferTitle: 'هل تستعيد بياناتك من تثبيت سابق؟',
   restoreOfferPick: 'اختر مجلد النسخ',
   restoreOfferNone: 'لم نجد نسخة صالحة في هذا المجلد.',
+  folderHasBackup: 'في هذا المجلد نسخة أحدث أو أكبر من بيانات هاتفك.',
+  folderRestoreIt: 'استعد هذه النسخة',
+  folderKeepPhone: 'احتفظ ببيانات الهاتف واستبدل نسخة المجلد',
   backupSaveNow: 'احفظ نسخة الآن',
   backupIosNote:
     'تبقى النسخة بعد حذف التطبيق فقط إذا حفظتها خارجه، مثل iCloud Drive أو تطبيق آخر.',

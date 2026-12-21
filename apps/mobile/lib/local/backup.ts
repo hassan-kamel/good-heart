@@ -34,10 +34,14 @@ export function backupFileName(now: Date, timeZone: string): string {
   return `${BACKUP_FORMAT}-${localDateString(now, timeZone)}.json`;
 }
 
-/** Nothing logged yet: no day and no points. A reinstall looks like this. */
+/**
+ * Nothing logged yet: no act, no points, no badge. Opening Today creates an
+ * empty day row, so day rows alone don't count. A reinstall looks like this.
+ */
 export async function isEmptyInstall(ctx: LocalContext): Promise<boolean> {
   const row = await ctx.db.get<{ n: number }>(
-    'SELECT (SELECT COUNT(*) FROM days) + (SELECT COUNT(*) FROM xp_ledger) AS n',
+    `SELECT (SELECT COUNT(*) FROM day_items) + (SELECT COUNT(*) FROM xp_ledger)
+      + (SELECT COUNT(*) FROM user_badges) AS n`,
   );
   return (row?.n ?? 0) === 0;
 }
@@ -199,4 +203,11 @@ export async function importBackup(
       }
     }
   });
+}
+
+/** Backup files an earlier share left in the cache; never the one in use. */
+export function staleCacheBackups(names: string[], keep: string): string[] {
+  return names.filter(
+    (name) => name !== keep && /^qalb-saleem-backup-.*\.json$/.test(name),
+  );
 }

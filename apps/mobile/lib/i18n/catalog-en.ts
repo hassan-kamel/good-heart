@@ -122,6 +122,9 @@ export const catalogEn = {
   restoreOfferTitle: 'Restoring from an earlier install?',
   restoreOfferPick: 'Choose backup folder',
   restoreOfferNone: 'No readable backup in that folder.',
+  folderHasBackup: 'This folder holds a backup with more than this phone has.',
+  folderRestoreIt: 'Restore this backup',
+  folderKeepPhone: "Keep this phone's data and replace the folder's backup",
   backupSaveNow: 'Save backup now',
   backupIosNote:
     'A backup survives deleting the app only if you save it outside it, for example to iCloud Drive or another app.',

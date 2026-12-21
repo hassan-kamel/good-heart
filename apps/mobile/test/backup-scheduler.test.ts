@@ -5,7 +5,8 @@ import {
   syncBackupFolderWith,
   type BackupFolderState,
 } from '../lib/backup-sync';
-import type { Backup } from '../lib/local/backup';
+import { exportBackup, type Backup } from '../lib/local/backup';
+import { makeCtx } from './helpers/ctx';
 import type { BackupFolder } from '../lib/local/backup-folder-sync';
 
 function fakeClock() {
@@ -131,7 +132,7 @@ test('a successful sync records the time and clears the error', async () => {
       write: async (n, t) => void files.set(n, t),
       remove: async (n) => void files.delete(n),
     }),
-    exportBackup: async () => backup,
+    exportBackup: async () => exportBackup(await makeCtx()),
     now: () => new Date('2026-12-21T10:00:00Z'),
     timeZone: async () => 'UTC',
   });

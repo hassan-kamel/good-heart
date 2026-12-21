@@ -30,19 +30,24 @@ export async function syncBackupFolderWith(deps: {
     state = await deps.readState();
     if (!state) return;
     const now = deps.now();
+    const backup = await deps.exportBackup();
+    // Erase forgets the folder before it deletes rows: a run that started
+    // earlier sees that here and never writes the emptied data.
+    if (!(await stillChosen(deps, state))) return;
     await writeBackupToFolder(
       deps.openFolder(state.uri),
-      await deps.exportBackup(),
+      backup,
       now,
       await deps.timeZone(),
     );
+    if (!(await stillChosen(deps, state))) return;
     await deps.saveState({
       ...state,
       lastWrittenAt: now.toISOString(),
       lastError: null,
     });
   } catch (err) {
-    if (!state) return;
+    if (!state || !(await stillChosen(deps, state).catch(() => false))) return;
     try {
       await deps.saveState({
         ...state,
@@ -52,4 +57,11 @@ export async function syncBackupFolderWith(deps: {
       // Nothing more to do; the next save tries again.
     }
   }
+}
+
+async function stillChosen(
+  deps: { readState: () => Promise<BackupFolderState | null> },
+  state: BackupFolderState,
+): Promise<boolean> {
+  return (await deps.readState())?.uri === state.uri;
 }

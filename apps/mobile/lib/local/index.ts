@@ -104,11 +104,21 @@ export const markBadgesSeen = async (keys: readonly string[]) =>
  */
 export async function eraseAllData(): Promise<void> {
   const ctx = await local();
+  // Forget the folder first: a backup run already under way checks this
+  // before writing, so it can never copy the emptied data over the folder.
+  await saveFolderState(null);
   await ctx.db.transaction(async (tx) => {
     for (const table of [...V1_TABLES].reverse())
       await tx.run(`DELETE FROM ${table}`);
   });
-  await saveFolderState(null);
+}
+
+/** How many days this phone holds, to compare with a folder's backup. */
+export async function countDays(): Promise<number> {
+  const row = await (
+    await local()
+  ).db.get<{ n: number }>('SELECT COUNT(*) AS n FROM days');
+  return row?.n ?? 0;
 }
 
 /** True before anything is logged: the moment to offer a restore. */

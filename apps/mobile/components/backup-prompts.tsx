@@ -9,11 +9,16 @@ import {
 } from '../lib/backup-folder';
 import { copy } from '../lib/copy';
 import { useDay } from '../lib/day-store';
-import { checkEmptyInstall, restoreData } from '../lib/local';
+import {
+  adoptBackupFolder,
+  restoreFromFolder,
+  type AdoptResult,
+} from '../lib/folder-adopt';
+import { checkEmptyInstall } from '../lib/local';
 import type { Backup, BackupSummary } from '../lib/local/backup';
 import { findLatestBackup } from '../lib/local/backup-folder-sync';
 import { authStorage as storage } from '../lib/storage';
-import { adoptBackupFolder } from './backup-folder-card';
+import { FolderOffer } from './folder-offer';
 import {
   Banner,
   Card,
@@ -46,6 +51,10 @@ export function BackupPrompts() {
   const [pending, setPending] = useState<Pending | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [offer, setOffer] = useState<Extract<
+    AdoptResult,
+    { kind: 'offer' }
+  > | null>(null);
 
   useEffect(() => {
     if (Platform.OS !== 'android') return;
@@ -67,8 +76,9 @@ export function BackupPrompts() {
     closeNudge();
     const picked = await chooseBackupFolder();
     if (picked) {
-      await adoptBackupFolder(picked);
-      setHasFolder(true);
+      const result = await adoptBackupFolder(picked);
+      if (result.kind === 'offer') setOffer(result);
+      else setHasFolder(true);
     }
   }
 
@@ -94,9 +104,16 @@ export function BackupPrompts() {
     if (!pending) return;
     setBusy(true);
     try {
-      await restoreData(pending.backup);
-      // After the restore, so the folder's next write holds the restored data.
-      await adoptBackupFolder(pending.folder);
+      // Restores first, so the folder's next write holds the restored data.
+      await restoreFromFolder(
+        {
+          ok: true,
+          backup: pending.backup,
+          summary: pending.summary,
+          fileName: '',
+        },
+        pending.folder,
+      );
       setPending(null);
       setEmpty(false);
       setHasFolder(true);
@@ -107,6 +124,20 @@ export function BackupPrompts() {
       setBusy(false);
     }
   }
+
+  if (offer)
+    return (
+      <Card>
+        <FolderOffer
+          offer={offer}
+          title={copy.folderHasBackup}
+          onDone={() => {
+            setOffer(null);
+            setHasFolder(true);
+          }}
+        />
+      </Card>
+    );
 
   if (empty && nothingLogged) {
     const s = pending?.summary;

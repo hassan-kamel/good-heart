@@ -14,7 +14,6 @@ export type BackupFolder = {
 
 /** Always the newest full backup. */
 export const LATEST_BACKUP = 'qalb-saleem-backup.json';
-const TEMP_BACKUP = 'qalb-saleem-backup.tmp.json';
 /** How many daily copies to keep. */
 export const KEEP_DAILY = 30;
 const DATED = /^qalb-saleem-backup-\d{4}-\d{2}-\d{2}\.json$/;
@@ -25,9 +24,10 @@ export function datedBackupName(date: string): string {
 }
 
 /**
- * Writes the latest file (through a temporary copy, so a crash never leaves
- * a half-written latest), today's dated copy, then drops dated copies past
- * the newest 30. Rejects with the folder's error so the caller can record it.
+ * Writes today's dated copy, reads it back, then the latest file, read back
+ * too; then drops dated copies past the newest 30. If anything breaks while
+ * the latest is replaced, today's dated copy already holds the same data.
+ * Rejects with the folder's error so the caller can record it.
  */
 export async function writeBackupToFolder(
   folder: BackupFolder,
@@ -36,10 +36,14 @@ export async function writeBackupToFolder(
   timeZone: string,
 ): Promise<void> {
   const text = JSON.stringify(backup);
-  await folder.write(TEMP_BACKUP, text);
-  await folder.write(LATEST_BACKUP, text);
-  await folder.remove(TEMP_BACKUP);
-  await folder.write(datedBackupName(localDateString(now, timeZone)), text);
+  for (const name of [
+    datedBackupName(localDateString(now, timeZone)),
+    LATEST_BACKUP,
+  ]) {
+    await folder.write(name, text);
+    if (!parseBackup(await folder.read(name)).ok)
+      throw new Error('backup_unreadable');
+  }
 
   const dated = (await folder.list())
     .filter((name) => DATED.test(name))
@@ -74,4 +78,18 @@ export async function findLatestBackup(
     if (parsed.ok) return { ...parsed, fileName };
   }
   return null;
+}
+
+/**
+ * Before the app writes into a folder it was just given: a folder holding a
+ * backup with more days than this phone is offered for restore; writing
+ * would replace it, and pruning would later delete its history.
+ */
+export function adoptPlan(
+  found: FoundBackup | null,
+  localDayCount: number,
+): 'write' | 'offer-restore' {
+  return found && found.summary.dayCount > localDayCount
+    ? 'offer-restore'
+    : 'write';
 }
