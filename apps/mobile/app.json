@@ -37,7 +37,8 @@
     },
     "android": {
       "package": "app.goodheart.mobile",
-      "permissions": ["android.permission.RECORD_AUDIO"]
+      "permissions": ["android.permission.RECORD_AUDIO"],
+      "allowBackup": false
     },
     "experiments": {
       "typedRoutes": true
