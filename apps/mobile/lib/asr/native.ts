@@ -1,13 +1,16 @@
-import { Platform } from 'react-native';
 import type { StreamingAsrPort } from './types';
 import { speechRecognitionLang } from './locale';
 
 type PermissionResult = { granted: boolean };
 
-type SpeechModule = {
+export type SpeechModule = {
   isRecognitionAvailable: () => boolean;
   supportsOnDeviceRecognition: () => boolean;
   requestPermissionsAsync: () => Promise<PermissionResult>;
+  getSupportedLocales: (options: object) => Promise<{
+    locales: string[];
+    installedLocales: string[];
+  }>;
   start: (options: {
     lang: string;
     interimResults: boolean;
@@ -33,9 +36,8 @@ type ErrorEvent = {
 };
 
 function loadModule(): SpeechModule | null {
-  if (Platform.OS === 'web') return null;
   try {
-    // Native module; absent in Expo Go / web bundles without a dev client.
+    // Native module; absent in Expo Go without a dev client.
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const mod = require('expo-speech-recognition') as {
       ExpoSpeechRecognitionModule?: SpeechModule;
@@ -44,6 +46,25 @@ function loadModule(): SpeechModule | null {
   } catch {
     return null;
   }
+}
+
+export type PlatformInfo = { os: string; version: number };
+
+function loadPlatform(): PlatformInfo {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { Platform } = require('react-native') as {
+      Platform: { OS: string; Version: number | string };
+    };
+    return { os: Platform.OS, version: Number(Platform.Version) || 0 };
+  } catch {
+    return { os: 'unknown', version: 0 };
+  }
+}
+
+/** Same language: 'ar-SA', 'ar_EG' and 'ar' all match 'ar'. */
+function languageOf(locale: string): string {
+  return locale.toLowerCase().split(/[-_]/)[0] ?? '';
 }
 
 function recognitionReady(mod: SpeechModule | null): boolean {
@@ -66,24 +87,44 @@ function onDeviceSupported(mod: SpeechModule | null): boolean {
 
 /**
  * Native ASR via `expo-speech-recognition` (iOS SFSpeechRecognizer /
- * Android SpeechRecognizer). Prefers on-device recognition when the OS
- * reports support; otherwise uses the OS engine and sets `needsConsent`
- * so the UI names that audio may leave the device (plans/09).
+ * Android SpeechRecognizer), on the device only. Available only when the OS
+ * can recognize speech without a network; audio never leaves the phone and
+ * there is no fallback to the OS cloud engine.
  *
  * Requires a development / prebuild binary (not Expo Go alone). When the
- * module is missing, mic permission is denied, or recognition is
- * unavailable, callers keep typing / mock as first-class paths.
+ * module is missing, on-device recognition is unsupported or mic permission
+ * is denied, callers keep manual logging.
  */
-export function createNativeAsr(): StreamingAsrPort {
-  const mod = loadModule();
-  const preferOnDevice = onDeviceSupported(mod);
+export function createNativeAsr(
+  mod: SpeechModule | null = loadModule(),
+  platform: PlatformInfo = loadPlatform(),
+): StreamingAsrPort {
+  // The installed on-device locale for the app language; null means no voice.
+  let installed: string | null = null;
+
+  const check = async (): Promise<boolean> => {
+    installed = null;
+    if (!mod || !recognitionReady(mod) || !onDeviceSupported(mod)) return false;
+    // Android only builds the on-device recognizer from API 33; below that
+    // the library falls back to the default, usually online, recognizer.
+    if (platform.os === 'android' && platform.version < 33) return false;
+    try {
+      const { installedLocales } = await mod.getSupportedLocales({});
+      const want = languageOf(speechRecognitionLang());
+      installed = installedLocales.find((l) => languageOf(l) === want) ?? null;
+    } catch {
+      installed = null;
+    }
+    return installed !== null;
+  };
 
   return {
-    provider: preferOnDevice ? 'native-on-device' : 'native-os-speech',
-    available: () => recognitionReady(mod),
-    needsConsent: () => recognitionReady(mod) && !onDeviceSupported(mod),
+    provider: 'native-on-device',
+    ready: check,
+    available: () => installed !== null,
     start(handlers) {
-      if (!mod || !recognitionReady(mod)) return null;
+      const lang = installed;
+      if (!mod || !lang) return null;
 
       let stopped = false;
       let ended = false;
@@ -144,14 +185,13 @@ export function createNativeAsr(): StreamingAsrPort {
           return;
         }
 
-        const useOnDevice = onDeviceSupported(mod);
         try {
           mod.start({
-            lang: speechRecognitionLang(),
+            lang,
             interimResults: true,
             continuous: true,
-            requiresOnDeviceRecognition: useOnDevice,
-            addsPunctuation: useOnDevice,
+            requiresOnDeviceRecognition: true,
+            addsPunctuation: true,
           });
         } catch {
           fail('service-not-allowed');

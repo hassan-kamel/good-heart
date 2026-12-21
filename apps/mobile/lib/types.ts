@@ -138,11 +138,12 @@ export type MeData = {
   quranTier: number;
   email: string;
   memberSince?: string;
-  /** Depth cut flags from the API; absent on older builds. */
+  /** False until the first-launch welcome is done. */
+  onboarded?: boolean;
+  /** Feature flags, all decided on the device. */
   features?: {
     quests?: boolean;
     garden?: boolean;
-    circleGoals?: boolean;
     /** On-device voice + tally; when false, Today stays manual-only. */
     voice?: boolean;
   };
@@ -236,87 +237,5 @@ export type QuranMilestones = {
     achievedOn: string | null;
   }[];
 };
-
-export type RankRowData = {
-  rank: number;
-  displayName: string;
-  initial: string;
-  points: number;
-  change: number;
-  yesterday: number;
-  level: number;
-  isMe: boolean;
-};
-
-export type LeaderboardData = {
-  asOf: string;
-  window: { from: string; to: string };
-  participants: number;
-  isPublic: boolean;
-  me:
-    | (RankRowData & {
-        ahead: { rank: number; displayName: string; gap: number } | null;
-      })
-    | null;
-  podium: RankRowData[];
-  rows: RankRowData[];
-};
-
-export type PageMeta = {
-  page: number;
-  perPage: number;
-  total: number;
-  totalPages: number;
-};
-
-export type CircleGoalSummary = {
-  id: string;
-  kind: 'jamaah_count' | 'days';
-  label: string;
-  current: number;
-  target: number;
-  ratio: number;
-  completed: boolean;
-  contributedToday: boolean;
-};
-
-export type CircleCard = {
-  id: string;
-  name: string;
-  role: 'owner' | 'admin' | 'member';
-  memberCount: number;
-  activity: 'active' | 'quiet';
-  myWeekRank: number;
-  pendingRequests: number | null;
-  /** Sealed projector rows; `level` may be present from the API. */
-  members: RankRowData[];
-  /** Present when FEATURE_CIRCLE_GOALS is on and a weekly goal exists. */
-  goal?: CircleGoalSummary;
-};
-
-export type KhatmClaimsData = {
-  enabled: boolean;
-  lifetimePages: number;
-  earned: number;
-  mushafPages: number;
-  claimable: number[];
-  claimed: { khatmIndex: number; claimedOn: string; xpAwarded: number }[];
-  xpPerKhatm: number;
-};
-
-export type CircleSearchResult = {
-  id: string;
-  name: string;
-  memberCount: number;
-  status: 'member' | 'requested' | 'declined' | 'none';
-};
-
-export type JoinRequest = {
-  id: string;
-  displayName: string;
-  createdAt: string;
-};
-
-export type ApiEnvelope<T> = { data: T };
 
 export type { DayItems, DayTier, FardKey, FardStatus };

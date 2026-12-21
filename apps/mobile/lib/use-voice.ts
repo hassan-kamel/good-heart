@@ -2,14 +2,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { defaultAsrPort, type StreamingAsrPort } from './asr';
 import { copy } from './copy';
 
-/** Consent lasts for this app session (plans/09: recorded per session). */
-let consentGiven = false;
-
 /**
  * Voice capture for the quick check and the evening recap: start / stop,
- * the live transcript, a timer, and the consent gate before any OS / browser
- * cloud recognition. Where recognition is unavailable or mic permission is
- * denied, `text` is typed instead.
+ * the live transcript and a timer, all on the device. Where recognition is
+ * unavailable or mic permission is denied, `text` is typed instead.
  *
  * Pass a custom `port` in tests (e.g. `createMockAsr()`).
  */
@@ -17,7 +13,6 @@ export function useVoiceCapture(port: StreamingAsrPort = defaultAsrPort) {
   const [text, setText] = useState('');
   const [recording, setRecording] = useState(false);
   const [seconds, setSeconds] = useState(0);
-  const [askConsent, setAskConsent] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const session = useRef<{ stop: () => void } | null>(null);
   const base = useRef('');
@@ -64,18 +59,8 @@ export function useVoiceCapture(port: StreamingAsrPort = defaultAsrPort) {
       setRecording(false);
       return;
     }
-    if (port.needsConsent() && !consentGiven) {
-      setAskConsent(true);
-      return;
-    }
     begin();
-  }, [recording, begin, port]);
-
-  const acceptConsent = useCallback(() => {
-    consentGiven = true;
-    setAskConsent(false);
-    begin();
-  }, [begin]);
+  }, [recording, begin]);
 
   return {
     available,
@@ -85,9 +70,6 @@ export function useVoiceCapture(port: StreamingAsrPort = defaultAsrPort) {
     recording,
     seconds,
     error,
-    askConsent,
-    acceptConsent,
-    declineConsent: () => setAskConsent(false),
     toggle,
   };
 }

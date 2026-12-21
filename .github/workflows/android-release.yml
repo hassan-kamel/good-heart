@@ -1,0 +1,144 @@
+# Build an Android APK on the runner (expo prebuild + Gradle). No EAS /
+# EXPO_TOKEN.
+# - v* tags: release-signed APK attached to a GitHub Release
+#   (ANDROID_KEYSTORE_* secrets required).
+# - PRs touching this file and manual runs: test APK signed with the Expo
+#   template debug key, uploaded as a short-lived workflow artifact only.
+name: Android APK Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  pull_request:
+    paths:
+      - .github/workflows/android-release.yml
+  workflow_dispatch:
+
+concurrency:
+  group: android-release-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: write
+
+env:
+  HUSKY: '0'
+  # Real phones only. Building all four ABIs (x86 / x86_64 too) lost the
+  # hosted runner mid-Gradle twice, with no job logs left behind.
+  ANDROID_ABIS: arm64-v8a,armeabi-v7a
+
+jobs:
+  release-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      # Checked first so a tag without secrets fails in seconds, not after
+      # npm ci + prebuild.
+      - name: Require release keystore secrets
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "${ANDROID_KEYSTORE_BASE64}" ] || \
+             [ -z "${ANDROID_KEYSTORE_PASSWORD}" ] || \
+             [ -z "${ANDROID_KEY_ALIAS}" ] || \
+             [ -z "${ANDROID_KEY_PASSWORD}" ]; then
+            echo "::error::ANDROID_KEYSTORE_* secrets are required for v* releases; refusing to publish a debug-signed APK."
+            exit 1
+          fi
+          echo "${ANDROID_KEYSTORE_BASE64}" | base64 -d > /tmp/good-heart-upload.jks
+          echo "Using release keystore signing."
+
+      # React Native native builds need several GB of scratch space; drop
+      # preinstalled toolchains this job never uses.
+      - name: Free runner disk space
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      # v3 defaults include the removed `tools` package; v4 installs platform-tools only.
+      - uses: android-actions/setup-android@v4
+
+      - run: npm install --global npm@12.0.2
+
+      - run: npm ci --include=dev
+
+      - name: Build workspace packages for mobile
+        run: npx turbo run build --filter=@good-heart/mobile^...
+
+      - name: Generate Android native project
+        working-directory: apps/mobile
+        run: npx expo prebuild --platform android --non-interactive --clean
+
+      - name: Assemble release APK
+        working-directory: apps/mobile/android
+        env:
+          NODE_ENV: production
+          IS_TAG: ${{ startsWith(github.ref, 'refs/tags/v') }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          # Tags sign with the release keystore. Test builds keep the Expo
+          # template's debug signing config for the release build type.
+          SIGNING=()
+          if [ "${IS_TAG}" = "true" ]; then
+            SIGNING=(
+              -Pandroid.injected.signing.store.file=/tmp/good-heart-upload.jks
+              -Pandroid.injected.signing.store.password="${ANDROID_KEYSTORE_PASSWORD}"
+              -Pandroid.injected.signing.key.alias="${ANDROID_KEY_ALIAS}"
+              -Pandroid.injected.signing.key.password="${ANDROID_KEY_PASSWORD}"
+            )
+          fi
+          ./gradlew assembleRelease --no-daemon \
+            -PreactNativeArchitectures="${ANDROID_ABIS}" \
+            "${SIGNING[@]}"
+
+      - name: Collect APK
+        working-directory: apps/mobile
+        run: |
+          SRC=$(find android/app/build/outputs/apk/release -name '*.apk' | head -n 1)
+          test -n "$SRC"
+          test -s "$SRC"
+          cp "$SRC" /tmp/qalb-saleem.apk
+          ls -lh /tmp/qalb-saleem.apk
+          sha256sum /tmp/qalb-saleem.apk
+
+      - name: Upload test APK artifact
+        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: qalb-saleem-test-apk
+          path: /tmp/qalb-saleem.apk
+          if-no-files-found: error
+          retention-days: 7
+
+      # The Release workflow usually creates the release before dispatching
+      # this one: only attach the APK then, keeping its notes. A manually pushed tag gets a release with generated notes.
+      - name: Attach APK to the GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --verify-tag --title "$TAG" --generate-notes
+          fi
+          gh release upload "$TAG" /tmp/qalb-saleem.apk --clobber

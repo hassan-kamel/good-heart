@@ -27,7 +27,7 @@ import {
   PillToggle,
   ScreenHeader,
 } from '../../components/ui';
-import { fetchHistory } from '../../lib/api';
+import { fetchHistory } from '../../lib/local';
 import { copy, fardLabels } from '../../lib/copy';
 import { prayerView } from '../../lib/day-model';
 import { useDay } from '../../lib/day-store';
@@ -47,7 +47,7 @@ import type {
   HistoryData,
   HistoryGranularity,
 } from '../../lib/types';
-import { useRemote } from '../../lib/use-remote';
+import { useLoad } from '../../lib/use-load';
 
 const RANGES: readonly { value: HistoryGranularity; label: string }[] = [
   { value: 'daily', label: copy.ranges.daily },
@@ -72,7 +72,7 @@ export default function HistoryScreen() {
   const [range, setRange] = useState<HistoryGranularity>('weekly');
   const [anchor, setAnchor] = useState<string | undefined>(undefined);
   const [refreshing, setRefreshing] = useState(false);
-  const history = useRemote(() => fetchHistory(range, anchor), [range, anchor]);
+  const history = useLoad(() => fetchHistory(range, anchor), [range, anchor]);
   const data = history.data?.granularity === range ? history.data : null;
   const isLatest = !anchor || (data != null && data.to >= data.today);
 

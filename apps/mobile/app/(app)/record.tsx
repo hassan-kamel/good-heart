@@ -10,7 +10,6 @@ import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { SpeechConsent } from '../../components/speech-consent';
 import {
   AppScreen,
   Banner,
@@ -177,11 +176,6 @@ export default function RecordScreen() {
           </Card>
         </View>
       </ScrollView>
-      <SpeechConsent
-        visible={voice.askConsent}
-        onAccept={voice.acceptConsent}
-        onDecline={voice.declineConsent}
-      />
     </AppScreen>
   );
 }

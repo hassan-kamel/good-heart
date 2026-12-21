@@ -3,23 +3,8 @@
 Release APKs are built on GitHub Actions with `expo prebuild` and the Android
 Gradle toolchain. There is no EAS cloud build and no `EXPO_TOKEN`.
 
-The baked API origin is `https://sidq-api-at5o.onrender.com`
-(`EXPO_PUBLIC_API_URL` in the workflow, also `extra.apiUrl` in `app.json`).
-
-## Web tester (Render)
-
-`@good-heart/mobile` exports a static Expo Router site (`expo export --platform web`)
-and serves it with `scripts/serve-web.mjs` on `0.0.0.0:$PORT`. Render service
-`sidq-web` in `render.yaml` uses that path. Point `EXPO_PUBLIC_API_URL` at the
-live API and allowlist the web origin in API `BETTER_AUTH_TRUSTED_ORIGINS`.
-The static server also sends CSP / frame / referrer / permissions headers;
-`EXPO_PUBLIC_API_URL` is added to CSP `connect-src` at serve time.
-
-```bash
-npx turbo run build --filter=@good-heart/mobile
-EXPO_PUBLIC_API_URL=https://sidq-api-at5o.onrender.com \
-  npm run serve:web --workspace=@good-heart/mobile
-```
+The app makes no network requests, so there is nothing to configure: no API URL
+and no secrets beyond Android release signing.
 
 ## Local checks
 
@@ -38,8 +23,7 @@ Requires JDK 17 and the Android SDK.
 npm ci --include=dev
 npx turbo run build --filter=@good-heart/mobile^...
 cd apps/mobile
-EXPO_PUBLIC_API_URL=https://sidq-api-at5o.onrender.com \
-  npx expo prebuild --platform android --clean
+npx expo prebuild --platform android --clean
 cd android
 ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
 ```
@@ -77,16 +61,16 @@ Every future update must be signed with the same key; losing it means testers
 uninstall and reinstall.
 
 ```bash
-keytool -genkeypair -v -storetype PKCS12 -keystore ~/sidq-upload.jks \
-  -alias sidq-upload -keyalg RSA -keysize 2048 -validity 10000
+keytool -genkeypair -v -storetype PKCS12 -keystore ~/good-heart-upload.jks \
+  -alias good-heart-upload -keyalg RSA -keysize 2048 -validity 10000
 ```
 
 Store it as repository secrets (`gh secret set` prompts for values you omit).
 PKCS12 keystores use the store password for the key too.
 
 ```bash
-base64 -i ~/sidq-upload.jks | gh secret set ANDROID_KEYSTORE_BASE64
-gh secret set ANDROID_KEY_ALIAS --body sidq-upload
+base64 -i ~/good-heart-upload.jks | gh secret set ANDROID_KEYSTORE_BASE64
+gh secret set ANDROID_KEY_ALIAS --body good-heart-upload
 gh secret set ANDROID_KEYSTORE_PASSWORD
 gh secret set ANDROID_KEY_PASSWORD
 ```
@@ -95,7 +79,7 @@ gh secret set ANDROID_KEY_PASSWORD
 
 Push a semver tag. Workflow **Android APK Release** runs prebuild + Gradle for
 `arm64-v8a` and `armeabi-v7a`, signs with the release keystore, and attaches
-`sidq.apk` to a GitHub Release for that tag:
+`qalb-saleem.apk` to a GitHub Release for that tag:
 
 ```bash
 git tag v0.2.0
@@ -105,10 +89,31 @@ git push origin v0.2.0
 ## Test APK (no release)
 
 Pull requests that change `.github/workflows/android-release.yml` build the same
-APK, signed with the template debug key, and upload it as the `sidq-test-apk`
+APK, signed with the template debug key, and upload it as the `qalb-saleem-test-apk`
 workflow artifact (kept 7 days). Once the workflow is on `main`, run it by hand
 for any branch:
 
 ```bash
 gh workflow run android-release.yml --ref <branch>
+```
+
+## iOS (unsigned IPA)
+
+Workflow **iOS IPA Release** runs on a macOS runner: `expo prebuild`, `pod install`, then an
+unsigned Release archive, zipped as `qalb-saleem-unsigned.ipa` and attached to the release. No
+Apple account or secret is needed; people sign the IPA themselves to sideload it.
+
+To build it on a Mac (Xcode and CocoaPods installed):
+
+```bash
+npm ci --include=dev
+npx turbo run build --filter=@good-heart/mobile^...
+cd apps/mobile
+npx expo prebuild --platform ios --clean --no-install
+cd ios
+LANG=en_US.UTF-8 pod install
+WORKSPACE=$(ls -d *.xcworkspace | head -n 1)
+xcodebuild -workspace "$WORKSPACE" -scheme "${WORKSPACE%.xcworkspace}" \
+  -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO archive \
+  -archivePath /tmp/qalb-saleem.xcarchive
 ```

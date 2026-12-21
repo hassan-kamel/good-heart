@@ -46,6 +46,9 @@ export const MISC_ADHKAR_KEYS = [
 export type MiscAdhkarKey = (typeof MISC_ADHKAR_KEYS)[number];
 
 export const QURAN_TIER_PAGES = [1, 2, 5, 10, 20] as const;
+
+/** Standard Madani mushaf page count. */
+export const MUSHAF_PAGES = 604 as const;
 export type QuranTierPages = (typeof QURAN_TIER_PAGES)[number];
 
 export const EXCUSE_KINDS = ['travel', 'illness'] as const;

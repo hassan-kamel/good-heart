@@ -1,0 +1,29 @@
+# Every push to main and every pull request runs the same checks as the
+# pre-commit hook. The app has no server, so there is no database here.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+env:
+  HUSKY: '0'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: npm install --global npm@12.0.2
+      - run: npm ci --include=dev
+      - run: npm run verify

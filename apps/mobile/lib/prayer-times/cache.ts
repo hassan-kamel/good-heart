@@ -1,6 +1,6 @@
 import type { PrayerTimesResponse } from '@good-heart/core';
 
-const STORAGE_KEY = 'sidq.prayer-times.v1';
+const STORAGE_KEY = 'goodheart.prayer-times.v1';
 
 export type PrayerTimesCacheFile = {
   /** Newest first is not required; keyed lookup uses date+coords. */

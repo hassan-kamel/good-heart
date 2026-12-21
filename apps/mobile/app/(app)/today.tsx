@@ -67,12 +67,9 @@ export default function TodayScreen() {
     loading,
     error,
     lastSave,
-    pendingCount,
-    rejectedCount,
     refresh,
     save,
     clearLastSave,
-    dismissRejected,
   } = useDay();
   const insets = useSafeAreaInsets();
   const [open, setOpen] = useState<FardKey | null>('fajr');
@@ -135,9 +132,7 @@ export default function TodayScreen() {
       ? copy.levelUpBanner(lastSave.levelUp.from, lastSave.levelUp.to)
       : lastSave.xpDelta > 0
         ? copy.xpEarned(lastSave.xpDelta)
-        : pendingCount > 0
-          ? copy.offlineQueued
-          : null
+        : null
     : null;
 
   async function quickSet(key: FardKey, status: FardStatus | null) {
@@ -189,24 +184,6 @@ export default function TodayScreen() {
         />
 
         <View style={styles.pad}>
-          {rejectedCount > 0 ? (
-            <>
-              <Banner tone="negative" icon="lock">
-                {copy.dayLockedRejected}
-              </Banner>
-              <PrimaryButton
-                label={copy.dismissRejected}
-                onPress={() => {
-                  void dismissRejected();
-                }}
-              />
-            </>
-          ) : null}
-          {pendingCount > 0 && rejectedCount === 0 ? (
-            <Banner tone="accent" icon="clock">
-              {copy.offlinePending(pendingCount)}
-            </Banner>
-          ) : null}
           {saveError ? <Banner tone="negative">{saveError}</Banner> : null}
 
           <Enter index={0}>

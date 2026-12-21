@@ -13,8 +13,8 @@ export const MOCK_ASR_FIXTURE = 'صليت الظهر جماعة، وصليت ا�
 export function createMockAsr(transcript = MOCK_ASR_FIXTURE): StreamingAsrPort {
   return {
     provider: 'mock-asr',
+    ready: async () => true,
     available: () => true,
-    needsConsent: () => false,
     start(handlers) {
       let cancelled = false;
       queueMicrotask(() => {

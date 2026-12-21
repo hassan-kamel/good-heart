@@ -8,6 +8,7 @@ export {
   SUNNAH_KEYS,
   MISC_ADHKAR_KEYS,
   QURAN_TIER_PAGES,
+  MUSHAF_PAGES,
   EXCUSE_KINDS,
   dayItemsSchema,
   fardScorePoints,
@@ -240,28 +241,6 @@ export {
   type BadgeProgress,
 } from './badges/evaluate.js';
 
-// Circle goals + khatm claims (Depth Phase 6)
-export {
-  MUSHAF_PAGES,
-  CIRCLE_GOAL_KINDS,
-  CIRCLE_GOAL_STATUSES,
-  DEFAULT_JAMAAH_GOAL_TARGET,
-  DEFAULT_DAYS_GOAL_TARGET,
-  countJamaah,
-  isFullJamaahDay,
-  contributionForGoal,
-  circleGoalPeriod,
-  capCircleGoalAwards,
-  circleGoalLedgerKey,
-  goalProgress,
-  earnedKhatmCount,
-  claimableKhatmIndexes,
-  khatmLedgerKey,
-  type CircleGoalKind,
-  type CircleGoalStatus,
-  type CircleGoalAwardInput,
-} from './circles/goals.js';
-
 // Messages (stubs)
 export {
   MESSAGE_LIBRARY,
@@ -305,3 +284,18 @@ export {
   type PrayerTimesResponse,
   type PrayerTimeFardKey,
 } from './prayer-times/types.js';
+
+// Days (moved from the server so the app can run them offline)
+export {
+  localDateString,
+  isDateLocked,
+  isFutureDate,
+  isValidCivilDate,
+  daysBetweenInclusive,
+} from './days/local-date.js';
+export {
+  flattenDayItems,
+  unflattenDayItems,
+  mergeDayItems,
+  type DayItemRow,
+} from './days/day-items-mapper.js';

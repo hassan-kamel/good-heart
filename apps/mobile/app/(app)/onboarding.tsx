@@ -15,16 +15,24 @@ import {
 } from '../../components/ui';
 import { copy } from '../../lib/copy';
 import { useDay } from '../../lib/day-store';
+import { updateProfile } from '../../lib/local';
 import { appFonts } from '../../lib/fonts';
 
 /** Onboarding (handoff board 3): choose voice or manual, no tab bar. */
 export default function OnboardingScreen() {
   const insets = useSafeAreaInsets();
-  const { me, loading } = useDay();
+  const { me, loading, refresh } = useDay();
   const voiceOn = me?.features?.voice === true;
-  const goVoice = () => router.replace('/(app)/record');
-  const goManual = () => router.replace('/(app)/manual-check');
-  const goToday = () => router.replace('/(app)/today');
+  const leave = (
+    href: '/(app)/record' | '/(app)/manual-check' | '/(app)/today',
+  ) => {
+    void updateProfile({ onboarded: true })
+      .then(() => refresh())
+      .finally(() => router.replace(href));
+  };
+  const goVoice = () => leave('/(app)/record');
+  const goManual = () => leave('/(app)/manual-check');
+  const goToday = () => leave('/(app)/today');
 
   if (loading && !me) {
     return <LoadingBlock label={copy.loading} />;

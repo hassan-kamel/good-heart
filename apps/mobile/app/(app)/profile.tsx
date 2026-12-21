@@ -3,10 +3,8 @@ import { MUSHAF_PAGES, QURAN_TIER_PAGES } from '@good-heart/core';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import {
-  Platform,
   RefreshControl,
   ScrollView,
-  Share,
   StyleSheet,
   Text,
   View,
@@ -34,7 +32,6 @@ import {
   Chip,
   Field,
   GhostButton,
-  IconButton,
   LoadingBlock,
   Meta,
   PillToggle,
@@ -43,15 +40,12 @@ import {
   Title,
 } from '../../components/ui';
 import {
-  claimKhatm,
-  eraseAccount,
-  fetchAccountExport,
+  eraseAllData,
   fetchBadges,
-  fetchKhatmClaims,
   fetchQuranMilestones,
   markBadgesSeen,
-} from '../../lib/api';
-import { authClient } from '../../lib/auth-client';
+} from '../../lib/local';
+import { BackupSection } from '../../components/backup-section';
 import { copy } from '../../lib/copy';
 import { useDay } from '../../lib/day-store';
 import { appFonts } from '../../lib/fonts';
@@ -59,9 +53,9 @@ import { monthYearAr, pagesAr } from '../../lib/format';
 import { useLocale } from '../../lib/i18n/locale-context';
 import { previewSound, useSoundMode } from '../../lib/sound';
 import { SOUND_MODES } from '../../lib/sound-mode';
-import { useRemote } from '../../lib/use-remote';
+import { useLoad } from '../../lib/use-load';
 import { weekFrom } from '../../lib/streaks';
-import type { BadgeListItem, KhatmClaimsData } from '../../lib/types';
+import type { BadgeListItem } from '../../lib/types';
 
 const RUNGS: Record<(typeof QURAN_TIER_PAGES)[number], string> = {
   1: 'صفحة كل يوم',
@@ -101,7 +95,7 @@ export default function ProfileScreen() {
   // Tab screens stay mounted, so focus drives the badge list: reload when
   // the user comes back (a save may have earned one), and clear the «جديد»
   // tags on the server when they leave.
-  const badges = useRemote(fetchBadges, []);
+  const badges = useLoad(fetchBadges, []);
   const [openBadge, setOpenBadge] = useState<BadgeListItem | null>(null);
   const newBadgeKeys = useRef<string[]>([]);
   const reloadBadges = useRef(badges.reload);
@@ -122,11 +116,7 @@ export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
   const [refreshing, setRefreshing] = useState(false);
   const [localeNote, setLocaleNote] = useState<string | null>(null);
-  const milestones = useRemote(fetchQuranMilestones, []);
-  const goalsOn = me?.features?.circleGoals === true;
-  const khatm = useRemote(goalsOn ? fetchKhatmClaims : async () => null, [
-    goalsOn,
-  ]);
+  const milestones = useLoad(fetchQuranMilestones, []);
 
   if (loading && !me) return <LoadingBlock label={copy.loading} />;
 
@@ -217,7 +207,6 @@ export default function ProfileScreen() {
                 refresh(),
                 milestones.reload(),
                 badges.reload(),
-                goalsOn ? khatm.reload() : Promise.resolve(),
               ]).finally(() => setRefreshing(false));
             }}
             tintColor={colors.accent}
@@ -241,24 +230,12 @@ export default function ProfileScreen() {
               </Meta>
             </View>
           </View>
-          <IconButton
-            icon="trophy"
-            label={copy.leaderboard}
-            onPress={() => router.push('/(app)/leaderboard')}
-          />
         </View>
 
         <View style={styles.pad}>
           {error ? <Banner tone="negative">{error}</Banner> : null}
 
           <StreakCard streaks={options} />
-
-          {goalsOn && khatm.data ? (
-            <KhatmClaimCard
-              data={khatm.data}
-              onClaimed={() => void khatm.reload()}
-            />
-          ) : null}
 
           <Card>
             <View style={styles.between}>
@@ -534,18 +511,9 @@ export default function ProfileScreen() {
 
           <SoundCard />
 
-          <AccountDataCard />
+          <AccountDataCard onErased={() => void refresh()} />
 
           <Meta>{copy.streakRule}</Meta>
-          <GhostButton
-            icon="signOut"
-            label={copy.signOut}
-            onPress={() => {
-              void authClient.signOut().then(() => {
-                router.replace('/(auth)/sign-in');
-              });
-            }}
-          />
         </View>
       </ScrollView>
       <BadgeDetailSheet badge={openBadge} onClose={() => setOpenBadge(null)} />
@@ -553,52 +521,22 @@ export default function ProfileScreen() {
   );
 }
 
-async function deliverExportJson(payload: unknown): Promise<void> {
-  const json = JSON.stringify(payload, null, 2);
-  const stamp = new Date().toISOString().slice(0, 10);
-  const filename = `sidq-export-${stamp}.json`;
-  if (Platform.OS === 'web' && typeof document !== 'undefined') {
-    const blob = new Blob([json], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.download = filename;
-    anchor.click();
-    URL.revokeObjectURL(url);
-    return;
-  }
-  await Share.share({ message: json, title: filename });
-}
-
-function AccountDataCard() {
-  const [exportBusy, setExportBusy] = useState(false);
-  const [exportNote, setExportNote] = useState<string | null>(null);
+/** Backup, restore and erase: everything about the data on this phone. */
+function AccountDataCard({ onErased }: { onErased: () => void }) {
   const [eraseOpen, setEraseOpen] = useState(false);
   const [confirm, setConfirm] = useState('');
   const [eraseBusy, setEraseBusy] = useState(false);
   const [eraseError, setEraseError] = useState<string | null>(null);
 
-  async function onExport() {
-    setExportBusy(true);
-    setExportNote(null);
-    try {
-      const payload = await fetchAccountExport();
-      await deliverExportJson(payload);
-      setExportNote(copy.exportDataDone);
-    } catch {
-      setExportNote(copy.exportDataFailed);
-    } finally {
-      setExportBusy(false);
-    }
-  }
-
   async function onErase() {
     setEraseBusy(true);
     setEraseError(null);
     try {
-      await eraseAccount(confirm.trim());
-      await authClient.signOut();
-      router.replace('/(auth)/sign-in');
+      await eraseAllData();
+      setEraseOpen(false);
+      setConfirm('');
+      onErased();
+      router.replace('/(app)/onboarding');
     } catch {
       setEraseError(copy.eraseAccountFailed);
     } finally {
@@ -617,17 +555,7 @@ function AccountDataCard() {
         <Icon name="shield" size={18} color={colors.accent} />
       </View>
       <Meta>{copy.accountDataHint}</Meta>
-      <GhostButton
-        icon="checklist"
-        label={exportBusy ? copy.exportDataBusy : copy.exportData}
-        onPress={() => void onExport()}
-      />
-      {exportNote ? (
-        <Meta tone={exportNote === copy.exportDataDone ? 'accent' : 'negative'}>
-          {exportNote}
-        </Meta>
-      ) : null}
-
+      <BackupSection onRestored={onErased} />
       {!eraseOpen ? (
         <GhostButton
           icon="lock"
@@ -662,60 +590,6 @@ function AccountDataCard() {
             }}
           />
         </View>
-      )}
-    </Card>
-  );
-}
-
-function KhatmClaimCard({
-  data,
-  onClaimed,
-}: {
-  data: KhatmClaimsData;
-  onClaimed: () => void;
-}) {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const next = data.claimable[0] ?? null;
-
-  async function claim(index: number) {
-    setBusy(true);
-    setError(null);
-    try {
-      await claimKhatm(index);
-      onClaimed();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : copy.khatmClaimFailed);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <Card>
-      <View style={styles.between}>
-        <Text role="heading" aria-level={2} style={styles.h2}>
-          {copy.khatmClaims}
-        </Text>
-        <Chip tone="mute">{copy.khatmXp(data.xpPerKhatm)}</Chip>
-      </View>
-      <Meta>{copy.khatmClaimsSub}</Meta>
-      {data.claimed.length > 0 ? (
-        <Meta>
-          {data.claimed.map((c) => copy.khatmClaimed(c.khatmIndex)).join(' · ')}
-        </Meta>
-      ) : null}
-      {error ? <Banner tone="negative">{error}</Banner> : null}
-      {next != null ? (
-        <PrimaryButton
-          label={copy.khatmClaimCta(next)}
-          busy={busy}
-          onPress={() => void claim(next)}
-        />
-      ) : (
-        <Meta>
-          {pagesAr(data.lifetimePages)} · {data.earned} ختمة
-        </Meta>
       )}
     </Card>
   );

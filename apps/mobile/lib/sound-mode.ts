@@ -88,7 +88,7 @@ export function isSoundMode(value: unknown): value is SoundMode {
   );
 }
 
-const STORAGE_KEY = 'sidq.sound.v1';
+const STORAGE_KEY = 'goodheart.sound.v1';
 
 type SyncStore = {
   getItem(key: string): string | null;
