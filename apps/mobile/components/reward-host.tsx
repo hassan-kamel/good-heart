@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { copy } from '../lib/copy';
+import { shouldCelebrateFive } from '../lib/hero';
+import { authStorage } from '../lib/storage';
 import { useDay } from '../lib/day-store';
 import { badgeCelebrations } from './badges';
 import { Celebration, type CelebrationContent } from './motion';
@@ -10,8 +12,10 @@ import { Celebration, type CelebrationContent } from './motion';
  * saved it.
  * Nothing fires on first load: only after a save in this session.
  */
+const FIVE_CELEBRATED_KEY = 'goodheart.five-celebrated.v1';
+
 export function RewardHost() {
-  const { lastSave, streaks, journey } = useDay();
+  const { lastSave, streaks, journey, day } = useDay();
   const [queue, setQueue] = useState<CelebrationContent[]>([]);
   const saved = useRef(false);
   const stage = useRef('');
@@ -20,6 +24,10 @@ export function RewardHost() {
   const perfect = streaks?.perfectDay;
   const kept = perfect?.recent?.at(-1)?.state === 'done';
   const prevKept = useRef(kept);
+
+  const five = streaks?.fivePrayers;
+  const fiveKept = five?.recent?.at(-1)?.state === 'done';
+  const prevFiveKept = useRef(fiveKept);
 
   useEffect(() => {
     if (!lastSave) return;
@@ -65,6 +73,34 @@ export function RewardHost() {
     }
     prevKept.current = kept;
   }, [kept, perfect]);
+
+  useEffect(() => {
+    const date = day?.date;
+    if (saved.current && date) {
+      const celebratedOn = authStorage.getItem(FIVE_CELEBRATED_KEY);
+      if (
+        shouldCelebrateFive({
+          wasAllPrayed: prevFiveKept.current,
+          isAllPrayed: fiveKept,
+          date,
+          celebratedOn,
+        })
+      ) {
+        authStorage.setItem(FIVE_CELEBRATED_KEY, date);
+        setQueue((q) => [
+          {
+            icon: 'mosque',
+            title: copy.heroCelebrateTitle,
+            subtitle: copy.heroCelebrateBody(five?.current ?? 0),
+            cta: copy.celebrateCta,
+            sound: 'perfect',
+          },
+          ...q,
+        ]);
+      }
+    }
+    prevFiveKept.current = fiveKept;
+  }, [fiveKept, five, day?.date]);
 
   return (
     <Celebration

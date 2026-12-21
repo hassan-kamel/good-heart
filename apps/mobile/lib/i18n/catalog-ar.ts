@@ -521,6 +521,11 @@ export const catalogAr = {
           ? `${n} أعمال إضافية`
           : `${n} عملًا إضافيًا`,
   progressSection: 'تقدّمك',
+  heroProgress: (n: number) => `${n} من 5 صلوات اليوم`,
+  heroKept: (d: number) => `حافظت اليوم · اليوم ${d}`,
+  heroKeepGoing: (d: number) => `واصل: اليوم ${d}`,
+  heroCelebrateTitle: 'أتممت الصلوات الخمس',
+  heroCelebrateBody: (d: number) => `بارك الله فيك. سلسلتك: ${d}`,
   celebrateCta: 'الحمد لله',
   celebratePerfectTitle: 'يوم كامل',
   celebratePerfectBody: (n: number) =>

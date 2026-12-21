@@ -495,6 +495,11 @@ export const catalogEn = {
   notLoggedYetShort: 'Not logged yet',
   extrasDone: (n: number) => (n === 1 ? '1 extra' : `${n} extras`),
   progressSection: 'Your progress',
+  heroProgress: (n: number) => `${n} of 5 prayed today`,
+  heroKept: (d: number) => `Kept today · day ${d}`,
+  heroKeepGoing: (d: number) => `Keep it going: day ${d}`,
+  heroCelebrateTitle: 'All five prayed',
+  heroCelebrateBody: (d: number) => `May Allah bless you. Your streak: ${d}`,
   celebrateCta: 'Alhamdulillah',
   celebratePerfectTitle: 'A perfect day',
   celebratePerfectBody: (n: number) =>
