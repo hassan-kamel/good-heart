@@ -19,8 +19,9 @@ function earnFreezeOnQualify(
 
 /**
  * Salah strict: 5-Prayers streak.
- * - Qualifies on Five tier
- * - Miss/qada/locked empty → restart at 0
+ * - Qualifies when the caller says all five were prayed (the app passes
+ *   isAllPrayed: jamaah, alone or qada)
+ * - Missed/locked empty → restart at 0
  * - No grace, freeze, or travel/illness excuse
  * - Haid/nifas owner: pass over (no +1, no break)
  * - Public projection path: caller sets qualifies=true on exempt days (no exemptionActive)

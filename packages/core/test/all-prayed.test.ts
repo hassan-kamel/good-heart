@@ -57,3 +57,12 @@ test('dayTier still treats a qada day as present, not five', () => {
     'present',
   );
 });
+
+test('PRAYED_STATUSES is jamaah, alone and qada; isPrayed follows it', async () => {
+  const { PRAYED_STATUSES, isPrayed } = await import('../src/index');
+  assert.deepEqual([...PRAYED_STATUSES], ['jamaah', 'alone', 'qada']);
+  assert.equal(isPrayed('qada'), true);
+  assert.equal(isPrayed('missed'), false);
+  assert.equal(isPrayed(null), false);
+  assert.equal(isPrayed(undefined), false);
+});
