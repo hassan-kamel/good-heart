@@ -39,3 +39,28 @@ test('migrate keeps every row of a v1 database', async () => {
   await migrate(db);
   assert.deepEqual(await snapshot(db), before);
 });
+
+test('opening the app after an update keeps every row it found', async () => {
+  const { sealPriorDays } = await import('../../lib/local/days');
+  const { syncTimeZone } = await import('../../lib/local/profile');
+  const db = await v1Phone();
+  const before = await snapshot(db);
+  // What local() runs on every open, days after the last use.
+  await migrate(db);
+  const ctx = {
+    db,
+    now: () => new Date('2026-12-05T10:00:00Z'),
+    deviceTimeZone: () => 'Asia/Riyadh',
+  };
+  await syncTimeZone(ctx);
+  await sealPriorDays(ctx);
+  const after = await snapshot(db);
+  for (const table of V1_TABLES) {
+    const kept = after[table] ?? [];
+    for (const row of before[table] ?? [])
+      assert.ok(
+        kept.some((r) => JSON.stringify(r) === JSON.stringify(row)),
+        `${table} lost or rewrote ${JSON.stringify(row)}`,
+      );
+  }
+});
