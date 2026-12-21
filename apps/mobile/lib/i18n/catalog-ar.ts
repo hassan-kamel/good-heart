@@ -125,6 +125,9 @@ export const catalogAr = {
   folderHasBackup: 'في هذا المجلد نسخة أحدث أو أكبر من بيانات هاتفك.',
   folderRestoreIt: 'استعد هذه النسخة',
   folderKeepPhone: 'احتفظ ببيانات الهاتف واستبدل نسخة المجلد',
+  backupFolderChange: 'غيّر المجلد',
+  backupFolderStop: 'أوقف النسخ في المجلد',
+  backupFolderStopped: 'توقّف النسخ. ملفات المجلد باقية كما هي.',
   backupSaveNow: 'احفظ نسخة الآن',
   backupIosNote:
     'تبقى النسخة بعد حذف التطبيق فقط إذا حفظتها خارجه، مثل iCloud Drive أو تطبيق آخر.',
@@ -534,6 +537,8 @@ export const catalogAr = {
   heroProgress: (n: number) => `${n} من 5 صلوات اليوم`,
   heroKept: (d: number) => `حافظت اليوم · اليوم ${d}`,
   heroKeepGoing: (d: number) => `واصل: اليوم ${d}`,
+  heroRest: 'يوم معفى من الصلاة. سلسلتك محفوظة.',
+  heroBroken: 'فاتتك صلاة اليوم. ابدأ من جديد غدًا.',
   heroCelebrateTitle: 'أتممت الصلوات الخمس',
   heroCelebrateBody: (d: number) => `بارك الله فيك. سلسلتك: ${d}`,
   celebrateCta: 'الحمد لله',

@@ -24,7 +24,10 @@ function folderLabel(treeUri: string): string {
  */
 export async function chooseBackupFolder(): Promise<BackupFolderState | null> {
   if (Platform.OS !== 'android') return null;
-  const result = await SAF.requestDirectoryPermissionsAsync();
+  // Start in Documents, where a «Qalb Saleem» folder is easy to find again.
+  const result = await SAF.requestDirectoryPermissionsAsync(
+    SAF.getUriForDirectoryInRoot('Documents'),
+  );
   if (!result.granted) return null;
   return {
     uri: result.directoryUri,

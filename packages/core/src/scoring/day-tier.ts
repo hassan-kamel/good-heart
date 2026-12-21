@@ -1,5 +1,6 @@
 import {
   FARD_KEYS,
+  isPrayed,
   type DayItems,
   type FardStatus,
   type ScoreCtx,
@@ -72,10 +73,7 @@ export function isFive(items: DayItems, ctx: ScoreCtx): boolean {
  */
 export function isAllPrayed(items: DayItems, ctx: ScoreCtx): boolean {
   if (!isFardApplicable(ctx)) return false;
-  return FARD_KEYS.every((key) => {
-    const status = fardStatus(items, key);
-    return status === 'jamaah' || status === 'alone' || status === 'qada';
-  });
+  return FARD_KEYS.every((key) => isPrayed(fardStatus(items, key)));
 }
 
 /**
@@ -124,15 +122,15 @@ export function dayTier(items: DayItems, ctx: ScoreCtx): DayTier {
   return 'none';
 }
 
-/**
- * A fard already logged as missed or qada: the day can no longer reach Five,
- * so an open day with one is settled for the salah streaks.
- */
 /** A prayer marked missed; a late (qada) prayer is not a miss. */
 export function hasMissedFard(items: DayItems): boolean {
   return FARD_KEYS.some((key) => fardStatus(items, key) === 'missed');
 }
 
+/**
+ * A fard already logged as missed or qada: the day can no longer reach Five,
+ * so an open day with one is settled for the perfect-day streak.
+ */
 export function hasFardFailure(items: DayItems): boolean {
   return FARD_KEYS.some((key) => {
     const status = fardStatus(items, key);

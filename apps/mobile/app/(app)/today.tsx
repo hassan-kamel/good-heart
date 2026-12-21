@@ -1,6 +1,7 @@
 import { colors, radius, space, typeScale } from '@good-heart/design-system';
 import {
   FARD_KEYS,
+  isPrayed,
   QURAN_TIER_PAGES,
   type FardKey,
   type FardStatus,
@@ -137,17 +138,24 @@ export default function TodayScreen() {
   const keptToday = keptNow;
   const week = weekFrom(fiveNow);
   const perfectCount = streaks?.perfectDay.current ?? 0;
-  const prayedToday = FARD_KEYS.filter((key) => {
-    const status = day.items.fard?.[key];
-    return status === 'jamaah' || status === 'alone' || status === 'qada';
-  }).length;
-  const hero = heroLine({ prayedToday, keptToday, current: fiveStreak });
+  const prayedToday = FARD_KEYS.filter((key) =>
+    isPrayed(day.items.fard?.[key]),
+  ).length;
+  const hero = heroLine({
+    prayedToday,
+    todayStatus: fiveNow?.todayStatus ?? (keptToday ? 'done' : 'open'),
+    current: fiveStreak,
+  });
   const heroText =
     hero.kind === 'kept'
       ? copy.heroKept(hero.day)
       : hero.kind === 'keepGoing'
         ? copy.heroKeepGoing(hero.day)
-        : copy.heroProgress(hero.prayed);
+        : hero.kind === 'rest'
+          ? copy.heroRest
+          : hero.kind === 'broken'
+            ? copy.heroBroken
+            : copy.heroProgress(hero.prayed);
   // Nothing logged on any day yet: the very first visit.
   const firstDay = (journey?.lifetimeActiveDays ?? 0) === 0;
   const noPrayersYet =

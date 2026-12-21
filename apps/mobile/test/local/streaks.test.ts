@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { publicConsistencyPercent, type DayItems } from '@good-heart/core';
-import { patchDayItems } from '../../lib/local/days';
+import { getToday, patchDayItems } from '../../lib/local/days';
 import { getStreaks } from '../../lib/local/streaks';
 import { makeCtx, type TestCtx } from '../helpers/ctx';
 
@@ -151,4 +151,22 @@ test('a missed prayer still breaks the five-prayers streak', async () => {
   await logOn(ctx, '2026-12-03', allLate);
   const s = await getStreaks(ctx);
   assert.equal(s.fivePrayers.current, 1);
+});
+
+test("today's status: open, done, broken by a missed prayer, rest when exempt", async () => {
+  const ctx = await makeCtx('2026-12-10T10:00:00Z');
+  assert.equal((await getStreaks(ctx)).fivePrayers.todayStatus, 'open');
+  await patchDayItems(ctx, '2026-12-10', { fard: { fajr: 'qada' } });
+  assert.equal((await getStreaks(ctx)).fivePrayers.todayStatus, 'open');
+  await patchDayItems(ctx, '2026-12-10', { fard: { dhuhr: 'missed' } });
+  assert.equal((await getStreaks(ctx)).fivePrayers.todayStatus, 'broken');
+  await patchDayItems(ctx, '2026-12-10', allFive);
+  assert.equal((await getStreaks(ctx)).fivePrayers.todayStatus, 'done');
+
+  const rest = await makeCtx('2026-12-10T10:00:00Z');
+  await rest.db.run(
+    "INSERT INTO prayer_exemptions (id, kind, start_date, end_date, created_at) VALUES ('e', 'haid', '2026-12-09', '2026-12-12', 'x')",
+  );
+  await getToday(rest);
+  assert.equal((await getStreaks(rest)).fivePrayers.todayStatus, 'rest');
 });

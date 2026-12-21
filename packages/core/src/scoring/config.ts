@@ -15,6 +15,13 @@ export type FardKey = (typeof FARD_KEYS)[number];
 export const FARD_STATUSES = ['jamaah', 'alone', 'qada', 'missed'] as const;
 export type FardStatus = (typeof FARD_STATUSES)[number];
 
+/** Statuses that count as prayed for the five-prayers streak: on time or late. */
+export const PRAYED_STATUSES = ['jamaah', 'alone', 'qada'] as const;
+
+export function isPrayed(status: FardStatus | null | undefined): boolean {
+  return (PRAYED_STATUSES as readonly string[]).includes(status ?? '');
+}
+
 export const PLANNED_STATUSES = [
   'planned',
   'unplanned',
