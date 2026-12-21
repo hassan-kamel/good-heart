@@ -1,52 +1,36 @@
-# قلب سليم
-
-<div dir="rtl">
-
-سجلّ يومي للعبادة، عربي أولًا: الصلوات الخمس، والقرآن، والأذكار، وما تحب أن تحافظ عليه.
-
-**يعمل دون إنترنت بالكامل. لا حساب، ولا تسجيل دخول، وبياناتك لا تغادر هاتفك أبدًا.**
-
-- تسجيل الصلوات يدويًا، أو بصوتك إن كان هاتفك يتعرّف على الكلام دون اتصال.
-- مواقيت الصلاة تُحسب على الجهاز من موقعك.
-- خطوات ومستويات وأوسمة وسلاسل وحديقة تنمو مع أيامك.
-- نسخة احتياطية في ملف تحفظه حيث تشاء، واستعادة منه على أي هاتف.
-
-## التثبيت
-
-### أندرويد
-
-حمّل ملف `qalb-saleem.apk` من آخر إصدار في صفحة [Releases](../../releases/latest)، ثم افتحه على
-هاتفك واسمح بالتثبيت من هذا المصدر.
-
-### آيفون
-
-نوفّر ملف `qalb-saleem-unsigned.ipa` غير موقّع. وقّعه وثبّته بأداة مثل
-[AltStore](https://altstore.io) أو [SideStore](https://sidestore.io) باستخدام حساب Apple الخاص بك.
-
-## النسخة الاحتياطية
-
-من صفحة الملف الشخصي اختر «حفظ نسخة في ملف». يحتوي الملف على كل سجلك، بما في ذلك أيام الإعفاء،
-فاحفظه في مكان تثق به. «استعادة من ملف» تستبدل كل ما على الهاتف بما في الملف.
-
-## الترخيص
-
-GPL-3.0. انظر ملف [LICENSE](LICENSE).
-
-</div>
-
----
-
-# Qalb Saleem (قلب سليم)
+# Qalb Saleem
 
 An Arabic-first daily worship log: the five prayers, Quran, adhkar and the habits you want to
 keep.
 
 **It works fully offline. No account, no sign-in, and your data never leaves your phone.**
 
+<p align="center">
+  <img src="docs/media/demo.gif" alt="Logging the five prayers on a new install, then the celebration" width="300">
+</p>
+
+<p align="center"><a href="docs/media/demo.mp4">Watch the full silent demo (40 seconds, MP4)</a></p>
+
+- A new install opens straight on Today. Tap each prayer once you've prayed it.
+- The five-prayers streak grows on every day all five are prayed: in congregation, alone or
+  late. Only a missed prayer breaks it.
 - Log prayers by hand, or by voice when your phone can recognize speech without a network.
 - Prayer times are computed on the device from your location.
-- Steps, levels, badges, streaks and a garden that grows with your days.
-- Back up to a file you keep wherever you like, and restore it on any phone.
+- Steps, levels, badges, streaks and a garden that grow with your days.
+- On Android, keep a current copy of your data in a folder you choose. It survives updates and
+  uninstalling the app.
+
+The app's interface is Arabic by default; English is available under Profile → Language.
+
+## Screenshots
+
+|                                       First launch                                        |                                       All five prayed                                       |                                             Streak kept                                             |
+| :---------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------------------: |
+| <img src="docs/media/01-today-first-launch.png" alt="Today on a new install" width="240"> | <img src="docs/media/03-celebration.png" alt="The all-five-prayed celebration" width="240"> | <img src="docs/media/04-today-kept.png" alt="Today with a one-day five-prayers streak" width="240"> |
+
+|                                History                                 |                            Badges                             |                              Garden                               |                                   Profile                                    |
+| :--------------------------------------------------------------------: | :-----------------------------------------------------------: | :---------------------------------------------------------------: | :--------------------------------------------------------------------------: |
+| <img src="docs/media/05-history.png" alt="Weekly history" width="180"> | <img src="docs/media/06-badges.png" alt="Badges" width="180"> | <img src="docs/media/07-garden.png" alt="The garden" width="180"> | <img src="docs/media/08-profile.png" alt="Profile with streaks" width="180"> |
 
 ## Install
 
@@ -61,11 +45,21 @@ Each release has an unsigned `qalb-saleem-unsigned.ipa`. Sign and install it wit
 tool such as [AltStore](https://altstore.io) or [SideStore](https://sidestore.io) and your own
 Apple ID.
 
-## Backup
+## Keeping your data
 
-On the Profile screen, tap "Save a copy to a file". The file holds your whole record, exemption
-days included, so keep it somewhere you trust. "Restore from a file" replaces everything on the
-phone with the file's contents.
+Updates never clear your data: every prayer, score, streak and badge stays on the phone.
+
+- **Backup folder (Android).** On Profile, under Backups, tap "Keep a copy in a folder" and pick a
+  folder, for example Documents/Qalb Saleem. The app keeps `qalb-saleem-backup.json` up to date
+  there, plus one dated copy per day for the last 30 days. The folder stays when you uninstall
+  the app; only you can delete it.
+- **Restore after a reinstall.** A fresh install offers to restore from your backup folder.
+- **Save backup now.** Saves a dated file wherever you choose. On iPhone this is the way to keep a
+  copy: a backup survives deleting the app only if you save it outside it, for example to iCloud
+  Drive.
+- **Restore from a file** replaces everything on the phone with the file's contents.
+
+A backup holds your whole record, exemption days included, so keep it somewhere you trust.
 
 ## Build from source
 
