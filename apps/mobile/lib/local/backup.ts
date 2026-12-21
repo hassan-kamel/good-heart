@@ -1,4 +1,4 @@
-import { isValidCivilDate } from '@good-heart/core';
+import { isValidCivilDate, localDateString } from '@good-heart/core';
 import type { LocalContext } from './context';
 import { SCHEMA_VERSION, V1_TABLES, type V1TableName } from './db/migrations';
 import type { SqlDb, SqlParam } from './db/types';
@@ -30,8 +30,16 @@ export type ParsedBackup =
     };
 
 /** `qalb-saleem-backup-YYYY-MM-DD.json`, dated in Latin digits. */
-export function backupFileName(now: Date): string {
-  return `${BACKUP_FORMAT}-${now.toISOString().slice(0, 10)}.json`;
+export function backupFileName(now: Date, timeZone: string): string {
+  return `${BACKUP_FORMAT}-${localDateString(now, timeZone)}.json`;
+}
+
+/** Nothing logged yet: no day and no points. A reinstall looks like this. */
+export async function isEmptyInstall(ctx: LocalContext): Promise<boolean> {
+  const row = await ctx.db.get<{ n: number }>(
+    'SELECT (SELECT COUNT(*) FROM days) + (SELECT COUNT(*) FROM xp_ledger) AS n',
+  );
+  return (row?.n ?? 0) === 0;
 }
 
 /** Every row of every table, exemptions included. */

@@ -110,6 +110,23 @@ export const catalogEn = {
   accountData: 'Your data',
   accountDataHint:
     'Your whole record lives on this phone only. Save a copy to a file, restore one, or erase everything.',
+  backupFolderTitle: 'A copy in a folder on your phone',
+  backupFolderChoose: 'Keep a copy in a folder',
+  backupFolderChooseAgain: 'Choose folder again',
+  backupFolderLast: (time: string) => `Last saved: ${time}`,
+  backupFolderError:
+    "Couldn't save to the folder. It may have been deleted or access removed.",
+  backupNudgeTitle: 'Keep a safe copy of your progress?',
+  backupNudgeChoose: 'Choose folder',
+  backupNudgeLater: 'Not now',
+  restoreOfferTitle: 'Restoring from an earlier install?',
+  restoreOfferPick: 'Choose backup folder',
+  restoreOfferNone: 'No readable backup in that folder.',
+  backupSaveNow: 'Save backup now',
+  backupIosNote:
+    'A backup survives deleting the app only if you save it outside it, for example to iCloud Drive or another app.',
+  eraseKeepsFolder:
+    "Your backup folder isn't touched. Delete it yourself if you want.",
   backupExport: 'Save a copy to a file',
   backupExportBusy: 'Preparing the file…',
   backupExportDone: 'The backup file is ready.',

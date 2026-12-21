@@ -9,15 +9,23 @@ import {
 } from './local/backup';
 
 /** Writes the backup to a cache file and opens the share sheet. Nothing is uploaded by the app. */
-export async function shareBackupFile(backup: Backup): Promise<void> {
-  const file = new File(Paths.cache, backupFileName(new Date()));
+export async function shareBackupFile(
+  backup: Backup,
+  timeZone: string,
+): Promise<void> {
+  const file = new File(Paths.cache, backupFileName(new Date(), timeZone));
   file.create({ overwrite: true });
   file.write(JSON.stringify(backup));
-  await Sharing.shareAsync(file.uri, {
-    mimeType: 'application/json',
-    dialogTitle: file.name,
-    UTI: 'public.json',
-  });
+  try {
+    await Sharing.shareAsync(file.uri, {
+      mimeType: 'application/json',
+      dialogTitle: file.name,
+      UTI: 'public.json',
+    });
+  } finally {
+    // The shared copy is the person's now; the app keeps no stray file.
+    if (file.exists) file.delete();
+  }
 }
 
 /** Lets the person pick a file and checks it. Null when they cancel. */

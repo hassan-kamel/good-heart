@@ -7,7 +7,12 @@ import {
 } from '../backup-folder';
 import { syncBackupFolderWith } from '../backup-sync';
 import type { HistoryGranularity, MeData } from '../types';
-import { exportBackup, importBackup, type Backup } from './backup';
+import {
+  exportBackup,
+  importBackup,
+  isEmptyInstall,
+  type Backup,
+} from './backup';
 import { getBadges, markBadgesSeen as markSeen } from './badges';
 import { LocalError, type LocalContext } from './context';
 import {
@@ -93,14 +98,22 @@ export const fetchBadges = async () => getBadges(await local());
 export const markBadgesSeen = async (keys: readonly string[]) =>
   markSeen(await local(), keys);
 
-/** Deletes every record on this phone. The app starts over as a fresh install. */
+/**
+ * Deletes every record on this phone. The app starts over as a fresh install.
+ * The backup folder's files stay; the app only forgets which folder it was.
+ */
 export async function eraseAllData(): Promise<void> {
   const ctx = await local();
   await ctx.db.transaction(async (tx) => {
     for (const table of [...V1_TABLES].reverse())
       await tx.run(`DELETE FROM ${table}`);
   });
+  await saveFolderState(null);
 }
+
+/** True before anything is logged: the moment to offer a restore. */
+export const checkEmptyInstall = async (): Promise<boolean> =>
+  isEmptyInstall(await local());
 
 /** Every record on this phone, ready to write to a file. */
 export const exportData = async (): Promise<Backup> =>

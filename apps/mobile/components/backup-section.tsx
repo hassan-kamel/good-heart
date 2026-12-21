@@ -3,9 +3,10 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { pickBackupFile, shareBackupFile } from '../lib/backup-file';
 import { copy } from '../lib/copy';
-import { requestBackup } from '../lib/day-store';
+import { requestBackup, useDay } from '../lib/day-store';
 import { exportData, restoreData } from '../lib/local';
 import type { Backup, BackupSummary } from '../lib/local/backup';
+import { BackupFolderCard } from './backup-folder-card';
 import {
   Banner,
   GhostButton,
@@ -18,6 +19,7 @@ type Pending = { backup: Backup; summary: BackupSummary };
 
 /** Save a copy of every record to a file, or replace them from one. */
 export function BackupSection({ onRestored }: { onRestored: () => void }) {
+  const { me } = useDay();
   const [busy, setBusy] = useState<'export' | 'import' | null>(null);
   const [note, setNote] = useState<{
     tone: 'accent' | 'negative';
@@ -29,7 +31,7 @@ export function BackupSection({ onRestored }: { onRestored: () => void }) {
     setBusy('export');
     setNote(null);
     try {
-      await shareBackupFile(await exportData());
+      await shareBackupFile(await exportData(), me?.timeZone ?? 'UTC');
       setNote({ tone: 'accent', text: copy.backupExportDone });
     } catch {
       setNote({ tone: 'negative', text: copy.backupExportFailed });
@@ -78,9 +80,10 @@ export function BackupSection({ onRestored }: { onRestored: () => void }) {
   const s = pending?.summary;
   return (
     <View style={styles.box}>
+      <BackupFolderCard />
       <GhostButton
         icon="checklist"
-        label={busy === 'export' ? copy.backupExportBusy : copy.backupExport}
+        label={busy === 'export' ? copy.backupExportBusy : copy.backupSaveNow}
         onPress={() => void onExport()}
       />
       <Meta>{copy.backupExemptionsNote}</Meta>

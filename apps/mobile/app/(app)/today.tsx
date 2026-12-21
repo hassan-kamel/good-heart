@@ -20,6 +20,7 @@ import {
   StreakPill,
   StreakWeek,
 } from '../../components/gamification';
+import { BackupPrompts } from '../../components/backup-prompts';
 import { LeafGlyph } from '../../components/brand';
 import { brandCardGradient } from '../../components/gradient';
 import { Icon, type IconName } from '../../components/icons';
@@ -253,6 +254,7 @@ export default function TodayScreen() {
               {saveFeedback}
             </Banner>
           ) : null}
+          <BackupPrompts />
           {noPrayersYet && firstDay && !hintDismissed ? (
             <Banner
               tone="accent"

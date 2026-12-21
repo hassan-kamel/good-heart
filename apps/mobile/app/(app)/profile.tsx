@@ -565,6 +565,7 @@ function AccountDataCard({ onErased }: { onErased: () => void }) {
       ) : (
         <View style={styles.eraseBox}>
           <Meta tone="negative">{copy.eraseAccountHint}</Meta>
+          <Meta>{copy.eraseKeepsFolder}</Meta>
           <Field
             label={copy.eraseAccountConfirmLabel}
             value={confirm}
