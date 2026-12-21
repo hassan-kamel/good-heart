@@ -27,6 +27,8 @@ const FORBIDDEN: [string, RegExp][] = [
   ['WebSocket', /\bWebSocket\b/],
   ['better-auth', /better-auth/],
   ['server URL setting', /EXPO_PUBLIC_API_URL/],
+  // Native calls the guard would otherwise miss: both ask Apple or Google.
+  ['online geocoding', /\b(reverseGeocodeAsync|geocodeAsync)\b/],
 ];
 
 test('no app source talks to the network', () => {

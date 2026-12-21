@@ -79,21 +79,6 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T | null> {
   ]);
 }
 
-async function cityName(lat: number, lng: number): Promise<string | undefined> {
-  // Reverse geocoding is native-only in expo-location.
-  if (Platform.OS === 'web') return undefined;
-  try {
-    const [place] =
-      (await withTimeout(
-        Location.reverseGeocodeAsync({ latitude: lat, longitude: lng }),
-        4000,
-      )) ?? [];
-    return place?.city ?? place?.subregion ?? place?.region ?? undefined;
-  } catch {
-    return undefined;
-  }
-}
-
 export async function locationPermission(): Promise<LocationPermission> {
   try {
     const { status } = await Location.getForegroundPermissionsAsync();
@@ -142,17 +127,9 @@ export async function resolveDeviceLocation({
 
     const lat = roundCoord(position.coords.latitude);
     const lng = roundCoord(position.coords.longitude);
-    const previous = readLastLocation();
-    const label =
-      previous && previous.lat === lat && previous.lng === lng && previous.label
-        ? previous.label
-        : await cityName(lat, lng);
-    const resolved: ResolvedLocation = {
-      lat,
-      lng,
-      ...(label ? { label } : {}),
-      locationSource: 'device',
-    };
+    // No city name: naming a place means asking Apple's or Google's
+    // geocoding servers, and the coordinates must not leave the phone.
+    const resolved: ResolvedLocation = { lat, lng, locationSource: 'device' };
     saveLastLocation(resolved);
     return resolved;
   } catch {
