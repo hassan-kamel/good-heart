@@ -83,3 +83,34 @@ test('empty database: streaks are zero and consistency matches the server (store
   assert.equal(s.consistency.overall, publicConsistencyPercent(0));
   assert.equal(s.lifetimeActiveDays, 0);
 });
+
+test('days the app was never opened break the streak', async () => {
+  const { makeCtx: make } = await import('../helpers/ctx');
+  const { patchDayItems: save } = await import('../../lib/local/days');
+  const { getStreaks: streaksOf } = await import('../../lib/local/streaks');
+  const { getGarden } = await import('../../lib/local/garden');
+  const all = {
+    fard: {
+      fajr: 'jamaah',
+      dhuhr: 'jamaah',
+      asr: 'jamaah',
+      maghrib: 'jamaah',
+      isha: 'jamaah',
+    },
+  } as const;
+  const ctx = await make('2026-12-01T10:00:00Z');
+  for (const d of ['2026-12-01', '2026-12-02', '2026-12-03']) {
+    ctx.setNow(`${d}T10:00:00Z`);
+    await save(ctx, d, all);
+  }
+  ctx.setNow('2026-12-20T10:00:00Z');
+  await save(ctx, '2026-12-20', all);
+  const s = await streaksOf(ctx);
+  assert.equal(s.fivePrayers.current, 1);
+  assert.equal(s.fivePrayers.longest, 3);
+  assert.equal((await getGarden(ctx)).fivePrayersAlive, true);
+  const sealed = await ctx.db.get<{ n: number }>(
+    "SELECT count(*) AS n FROM days WHERE date > '2026-12-03' AND date < '2026-12-20' AND locked_at IS NOT NULL",
+  );
+  assert.equal(sealed?.n, 16);
+});

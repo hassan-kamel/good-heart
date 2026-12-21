@@ -1,4 +1,5 @@
 import {
+  addDays,
   BASELINE_PRAYER_SOURCE_KEY,
   SCORING_VERSION,
   computeDayXp,
@@ -197,8 +198,49 @@ export async function sealPriorDays(ctx: LocalContext): Promise<number> {
       );
     });
   }
+  await fillMissedDays(ctx, profile, today, now);
   if (open.length > 0) await refreshJourneyProgress(ctx.db, ctx.now());
   return open.length;
+}
+
+/**
+ * Days the app was never opened get an empty, sealed row, from the first
+ * record to yesterday, so streaks, the garden and badges see them as missed
+ * instead of skipping over them.
+ */
+async function fillMissedDays(
+  ctx: LocalContext,
+  profile: ProfileState,
+  today: string,
+  now: string,
+): Promise<void> {
+  const first = await ctx.db.get<{ date: string | null }>(
+    'SELECT min(date) AS date FROM days WHERE date < ?',
+    [today],
+  );
+  if (!first?.date) return;
+  const have = new Set(
+    (
+      await ctx.db.all<{ date: string }>(
+        'SELECT date FROM days WHERE date >= ? AND date < ?',
+        [first.date, today],
+      )
+    ).map((r) => r.date),
+  );
+  const missing: string[] = [];
+  for (let d = first.date; d < today; d = addDays(d, 1)) {
+    if (!have.has(d)) missing.push(d);
+  }
+  if (missing.length === 0) return;
+  await ctx.db.transaction(async (tx) => {
+    for (const date of missing) {
+      await tx.run(
+        `INSERT OR IGNORE INTO days (id, date, time_zone, scoring_version, locked_at, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        [newId(), date, profile.timeZone, SCORING_VERSION, now, now, now],
+      );
+    }
+  });
 }
 
 export async function getToday(ctx: LocalContext): Promise<TodayDay> {
