@@ -1,3 +1,4 @@
+import { isValidCivilDate } from '@good-heart/core';
 import type { LocalContext } from './context';
 import { SCHEMA_VERSION, V1_TABLES, type V1TableName } from './db/migrations';
 import type { SqlDb, SqlParam } from './db/types';
@@ -59,6 +60,52 @@ function isRow(value: unknown): value is BackupRow {
   );
 }
 
+/** Columns holding a YYYY-MM-DD civil date the app reads back. */
+const DATE_COLUMNS = new Set([
+  'date',
+  'start_date',
+  'end_date',
+  'last_active_date',
+  'last_used_on',
+  'period_start',
+  'award_date',
+  'earned_on',
+]);
+
+function validTimeZone(zone: string): boolean {
+  try {
+    new Intl.DateTimeFormat('en-US', { timeZone: zone });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function validJson(text: string): boolean {
+  try {
+    JSON.parse(text);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Values SQLite would accept but the app would choke on once the import has
+ * replaced everything: bad dates, outcomes that are not JSON, unknown time
+ * zones. Checked before the old data is touched.
+ */
+function rowValuesReadable(row: BackupRow): boolean {
+  return Object.entries(row).every(([col, v]) => {
+    if (v === null) return true;
+    if (DATE_COLUMNS.has(col))
+      return typeof v === 'string' && isValidCivilDate(v);
+    if (col === 'outcome') return typeof v === 'string' && validJson(v);
+    if (col === 'time_zone') return typeof v === 'string' && validTimeZone(v);
+    return true;
+  });
+}
+
 /** Checks a file before anything is touched, and says what it holds. */
 export function parseBackup(json: string): ParsedBackup {
   let raw: unknown;
@@ -87,9 +134,16 @@ export function parseBackup(json: string): ParsedBackup {
     return { ok: false, reason: 'invalid_shape' };
   for (const table of V1_TABLES) {
     const rows = tables[table];
-    if (!Array.isArray(rows) || !rows.every(isRow))
+    if (
+      !Array.isArray(rows) ||
+      !rows.every(isRow) ||
+      !rows.every(rowValuesReadable)
+    ) {
       return { ok: false, reason: 'invalid_shape' };
+    }
   }
+  if ((tables.profile as unknown[]).length > 1)
+    return { ok: false, reason: 'invalid_shape' };
   const backup = file as unknown as Backup;
   const dates = backup.tables.days
     .map((d) => d.date)

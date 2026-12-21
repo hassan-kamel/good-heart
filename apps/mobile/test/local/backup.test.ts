@@ -105,3 +105,39 @@ test('import failure mid-way leaves the old data', async () => {
   await assert.rejects(importBackup(ctx, backup));
   assert.deepEqual(await dump(ctx), before);
 });
+
+async function brokenBackup(edit: (b: Backup) => void): Promise<string> {
+  const ctx = await makeCtx();
+  await seed(ctx);
+  const backup = await exportBackup(ctx);
+  edit(backup);
+  return JSON.stringify(backup);
+}
+
+test('parseBackup rejects an outcome that is not JSON', async () => {
+  const json = await brokenBackup((b) => {
+    b.tables.day_items[0]!.outcome = '{oops';
+  });
+  assert.deepEqual(parseBackup(json), { ok: false, reason: 'invalid_shape' });
+});
+
+test('parseBackup rejects a date the app cannot read', async () => {
+  const json = await brokenBackup((b) => {
+    b.tables.days[0]!.date = '2026-1-1';
+  });
+  assert.deepEqual(parseBackup(json), { ok: false, reason: 'invalid_shape' });
+});
+
+test('parseBackup rejects an unknown time zone', async () => {
+  const json = await brokenBackup((b) => {
+    b.tables.profile[0]!.time_zone = 'Mars/Base';
+  });
+  assert.deepEqual(parseBackup(json), { ok: false, reason: 'invalid_shape' });
+});
+
+test('parseBackup rejects two profiles', async () => {
+  const json = await brokenBackup((b) => {
+    b.tables.profile.push({ ...b.tables.profile[0]!, id: 2 });
+  });
+  assert.deepEqual(parseBackup(json), { ok: false, reason: 'invalid_shape' });
+});
