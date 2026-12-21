@@ -5,6 +5,7 @@ import { Platform, StyleSheet, View } from 'react-native';
 import {
   chooseBackupFolder,
   readFolderState,
+  saveFolderState,
   type BackupFolderState,
 } from '../lib/backup-folder';
 import { copy } from '../lib/copy';
@@ -19,6 +20,7 @@ export function BackupFolderCard() {
   const { me } = useDay();
   const [state, setState] = useState<BackupFolderState | null>(null);
   const [busy, setBusy] = useState(false);
+  const [stopped, setStopped] = useState(false);
   const [offer, setOffer] = useState<Extract<
     AdoptResult,
     { kind: 'offer' }
@@ -43,6 +45,7 @@ export function BackupFolderCard() {
     try {
       const picked = await chooseBackupFolder();
       if (picked) {
+        setStopped(false);
         const result = await adoptBackupFolder(picked);
         if (result.kind === 'offer') setOffer(result);
         else await reload();
@@ -50,6 +53,13 @@ export function BackupFolderCard() {
     } finally {
       setBusy(false);
     }
+  }
+
+  // Forgets the folder; its files stay where they are.
+  async function onStop() {
+    await saveFolderState(null);
+    setState(null);
+    setStopped(true);
   }
 
   const zone = me?.timeZone ?? 'UTC';
@@ -80,13 +90,25 @@ export function BackupFolderCard() {
           ) : null}
         </>
       ) : null}
-      {!state || state.lastError ? (
+      {stopped ? <Meta>{copy.backupFolderStopped}</Meta> : null}
+      <GhostButton
+        icon="book"
+        label={
+          !state
+            ? copy.backupFolderChoose
+            : state.lastError
+              ? copy.backupFolderChooseAgain
+              : copy.backupFolderChange
+        }
+        onPress={() => {
+          if (!busy) void onChoose();
+        }}
+      />
+      {state ? (
         <GhostButton
-          icon="book"
-          label={state ? copy.backupFolderChooseAgain : copy.backupFolderChoose}
-          onPress={() => {
-            if (!busy) void onChoose();
-          }}
+          icon="x"
+          label={copy.backupFolderStop}
+          onPress={() => void onStop()}
         />
       ) : null}
     </View>

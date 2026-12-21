@@ -101,6 +101,9 @@ export type JourneyData = {
 
 export type StreakDayState = 'done' | 'missed' | 'today' | 'rest' | 'none';
 
+/** Today for one streak: kept, exempt, already broken, or still open. */
+export type TodayStreakStatus = 'done' | 'rest' | 'broken' | 'open';
+
 export type StreakSlice = {
   current: number;
   longest: number;
@@ -109,6 +112,7 @@ export type StreakSlice = {
   total?: number;
   /** The last seven days, oldest first, today last. */
   recent?: { date: string; state: StreakDayState }[];
+  todayStatus?: TodayStreakStatus;
   /** Length of the run that ended on `lastBrokenOn`. */
   endedRun?: number;
 };

@@ -73,13 +73,13 @@ export function BackupPrompts() {
   }
 
   async function onChooseForNudge() {
-    closeNudge();
     const picked = await chooseBackupFolder();
-    if (picked) {
-      const result = await adoptBackupFolder(picked);
-      if (result.kind === 'offer') setOffer(result);
-      else setHasFolder(true);
-    }
+    // Cancelling the picker keeps the nudge; only a choice or "Not now" ends it.
+    if (!picked) return;
+    closeNudge();
+    const result = await adoptBackupFolder(picked);
+    if (result.kind === 'offer') setOffer(result);
+    else setHasFolder(true);
   }
 
   async function onPickRestore() {

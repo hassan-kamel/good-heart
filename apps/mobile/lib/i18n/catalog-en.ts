@@ -125,6 +125,9 @@ export const catalogEn = {
   folderHasBackup: 'This folder holds a backup with more than this phone has.',
   folderRestoreIt: 'Restore this backup',
   folderKeepPhone: "Keep this phone's data and replace the folder's backup",
+  backupFolderChange: 'Change folder',
+  backupFolderStop: 'Stop saving to the folder',
+  backupFolderStopped: 'Stopped. The files in the folder stay as they are.',
   backupSaveNow: 'Save backup now',
   backupIosNote:
     'A backup survives deleting the app only if you save it outside it, for example to iCloud Drive or another app.',
@@ -510,6 +513,8 @@ export const catalogEn = {
   heroProgress: (n: number) => `${n} of 5 prayed today`,
   heroKept: (d: number) => `Kept today · day ${d}`,
   heroKeepGoing: (d: number) => `Keep it going: day ${d}`,
+  heroRest: 'An exempt day. Your streak is kept.',
+  heroBroken: 'A prayer was missed today. Start again tomorrow.',
   heroCelebrateTitle: 'All five prayed',
   heroCelebrateBody: (d: number) => `May Allah bless you. Your streak: ${d}`,
   celebrateCta: 'Alhamdulillah',

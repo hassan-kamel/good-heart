@@ -5,24 +5,33 @@ import { catalogEn } from '../lib/i18n/catalog-en';
 import { heroLine, shouldCelebrateFive } from '../lib/hero';
 
 test('day one before the fifth prayer shows progress', () => {
-  assert.deepEqual(heroLine({ prayedToday: 3, keptToday: false, current: 0 }), {
-    kind: 'progress',
-    prayed: 3,
-  });
+  assert.deepEqual(
+    heroLine({ prayedToday: 3, todayStatus: 'open', current: 0 }),
+    {
+      kind: 'progress',
+      prayed: 3,
+    },
+  );
 });
 
 test('after the fifth prayer shows kept', () => {
-  assert.deepEqual(heroLine({ prayedToday: 5, keptToday: true, current: 1 }), {
-    kind: 'kept',
-    day: 1,
-  });
+  assert.deepEqual(
+    heroLine({ prayedToday: 5, todayStatus: 'done', current: 1 }),
+    {
+      kind: 'kept',
+      day: 1,
+    },
+  );
 });
 
 test('day two before finishing says keep it going', () => {
-  assert.deepEqual(heroLine({ prayedToday: 2, keptToday: false, current: 1 }), {
-    kind: 'keepGoing',
-    day: 2,
-  });
+  assert.deepEqual(
+    heroLine({ prayedToday: 2, todayStatus: 'open', current: 1 }),
+    {
+      kind: 'keepGoing',
+      day: 2,
+    },
+  );
 });
 
 test('celebrates once per day', () => {
@@ -60,4 +69,29 @@ test('hero copy reads the same in both languages', () => {
     catalogEn.heroCelebrateBody(4),
     'May Allah bless you. Your streak: 4',
   );
+});
+
+test('an exempt day says the streak is kept, not a count of five', () => {
+  assert.deepEqual(
+    heroLine({ prayedToday: 0, todayStatus: 'rest', current: 4 }),
+    {
+      kind: 'rest',
+    },
+  );
+});
+
+test('a missed prayer today says so instead of keep it going', () => {
+  assert.deepEqual(
+    heroLine({ prayedToday: 4, todayStatus: 'broken', current: 0 }),
+    {
+      kind: 'broken',
+    },
+  );
+});
+
+test('rest and broken lines read the same in both languages', () => {
+  assert.equal(typeof catalogAr.heroRest, 'string');
+  assert.equal(typeof catalogEn.heroRest, 'string');
+  assert.equal(typeof catalogAr.heroBroken, 'string');
+  assert.equal(typeof catalogEn.heroBroken, 'string');
 });

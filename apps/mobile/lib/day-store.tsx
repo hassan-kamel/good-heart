@@ -111,7 +111,9 @@ export function DayProvider({ children }: { children: ReactNode }) {
     setState((s) => ({ ...s, error: null }));
     const run = (async () => {
       try {
-        await catchUp();
+        const sealed = await catchUp();
+        // Days that closed at midnight changed the record: copy it out.
+        if (sealed > 0) requestBackup();
         const [day, me, streaks, journey] = await Promise.all([
           fetchToday(),
           fetchMe(),

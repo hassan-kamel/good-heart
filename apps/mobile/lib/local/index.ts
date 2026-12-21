@@ -62,11 +62,14 @@ function local(): Promise<LocalContext> {
   return opening;
 }
 
-/** Call when the app returns to the foreground: follows time zone and midnight. */
-export async function catchUp(): Promise<void> {
+/**
+ * Call when the app returns to the foreground: follows time zone and
+ * midnight. Returns how many days it closed.
+ */
+export async function catchUp(): Promise<number> {
   const ctx = await local();
   await syncTimeZone(ctx);
-  await sealPriorDays(ctx);
+  return sealPriorDays(ctx);
 }
 
 /** The profile, with voice on only when this phone recognizes speech offline. */

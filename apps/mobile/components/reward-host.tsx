@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { insertNext } from '../lib/celebration-queue';
 import { copy } from '../lib/copy';
 import { shouldCelebrateFive } from '../lib/hero';
 import { authStorage } from '../lib/storage';
@@ -59,17 +60,16 @@ export function RewardHost() {
 
   useEffect(() => {
     if (saved.current && kept && !prevKept.current) {
-      setQueue((q) => [
-        {
+      setQueue((q) =>
+        insertNext(q, {
           icon: 'trophy',
           title: copy.celebratePerfectTitle,
           subtitle: copy.celebratePerfectBody(perfect?.current ?? 0),
           tag: copy.tagNew,
           cta: copy.celebrateCta,
           sound: 'perfect',
-        },
-        ...q,
-      ]);
+        }),
+      );
     }
     prevKept.current = kept;
   }, [kept, perfect]);
@@ -87,16 +87,15 @@ export function RewardHost() {
         })
       ) {
         authStorage.setItem(FIVE_CELEBRATED_KEY, date);
-        setQueue((q) => [
-          {
+        setQueue((q) =>
+          insertNext(q, {
             icon: 'mosque',
             title: copy.heroCelebrateTitle,
             subtitle: copy.heroCelebrateBody(five?.current ?? 0),
             cta: copy.celebrateCta,
             sound: 'perfect',
-          },
-          ...q,
-        ]);
+          }),
+        );
       }
     }
     prevFiveKept.current = fiveKept;

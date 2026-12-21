@@ -15,11 +15,23 @@ import {
   type QuranTierPages,
   type ScoreCtx,
 } from '@good-heart/core';
-import type { StreakDayState, StreaksData } from '../types';
+import type { StreakDayState, StreaksData, TodayStreakStatus } from '../types';
 import type { LocalContext } from './context';
 import { readItems, todayKey } from './days';
 import { exemptDateSet } from './exemptions';
 import { readProfile } from './profile';
+
+/** Where today stands for this streak, so Today can say the right line. */
+function todayStatus(
+  inputs: readonly DayStreakInput[],
+  today: string,
+): TodayStreakStatus {
+  const day = inputs.find((d) => d.date === today);
+  if (day?.qualifies) return 'done';
+  if (day?.exemptionActive || day?.excusedNonSalah) return 'rest';
+  if (day && day.open === false) return 'broken';
+  return 'open';
+}
 
 function recentDays(
   inputs: readonly DayStreakInput[],
@@ -65,6 +77,7 @@ function withHistory<T extends { lastBrokenOn: string | null }>(
     ...streak,
     total: inputs.filter((d) => d.qualifies).length,
     recent: recentDays(inputs, today, firstDate),
+    todayStatus: todayStatus(inputs, today),
     endedRun: endedRun(inputs, streak.lastBrokenOn),
   };
 }
