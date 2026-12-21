@@ -661,10 +661,15 @@ export function Banner({
   children,
   tone = 'muted',
   icon = 'info',
+  onDismiss,
+  dismissLabel,
 }: {
   children: ReactNode;
   tone?: 'muted' | 'negative' | 'accent';
   icon?: IconName;
+  /** Shows a close button; the banner's owner hides it. */
+  onDismiss?: () => void;
+  dismissLabel?: string;
 }) {
   const color =
     tone === 'negative'
@@ -683,6 +688,16 @@ export function Banner({
     >
       <Icon name={icon} size={18} color={color} />
       <Text style={[styles.bannerText, { color }]}>{children}</Text>
+      {onDismiss ? (
+        <Pressable
+          onPress={onDismiss}
+          accessibilityRole="button"
+          accessibilityLabel={dismissLabel}
+          hitSlop={12}
+        >
+          <Icon name="x" size={16} color={color} />
+        </Pressable>
+      ) : null}
     </View>
   );
 }

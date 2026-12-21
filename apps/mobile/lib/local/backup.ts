@@ -1,4 +1,4 @@
-import { isValidCivilDate } from '@good-heart/core';
+import { isValidCivilDate, localDateString } from '@good-heart/core';
 import type { LocalContext } from './context';
 import { SCHEMA_VERSION, V1_TABLES, type V1TableName } from './db/migrations';
 import type { SqlDb, SqlParam } from './db/types';
@@ -30,8 +30,20 @@ export type ParsedBackup =
     };
 
 /** `qalb-saleem-backup-YYYY-MM-DD.json`, dated in Latin digits. */
-export function backupFileName(now: Date): string {
-  return `${BACKUP_FORMAT}-${now.toISOString().slice(0, 10)}.json`;
+export function backupFileName(now: Date, timeZone: string): string {
+  return `${BACKUP_FORMAT}-${localDateString(now, timeZone)}.json`;
+}
+
+/**
+ * Nothing logged yet: no act, no points, no badge. Opening Today creates an
+ * empty day row, so day rows alone don't count. A reinstall looks like this.
+ */
+export async function isEmptyInstall(ctx: LocalContext): Promise<boolean> {
+  const row = await ctx.db.get<{ n: number }>(
+    `SELECT (SELECT COUNT(*) FROM day_items) + (SELECT COUNT(*) FROM xp_ledger)
+      + (SELECT COUNT(*) FROM user_badges) AS n`,
+  );
+  return (row?.n ?? 0) === 0;
 }
 
 /** Every row of every table, exemptions included. */
@@ -191,4 +203,11 @@ export async function importBackup(
       }
     }
   });
+}
+
+/** Backup files an earlier share left in the cache; never the one in use. */
+export function staleCacheBackups(names: string[], keep: string): string[] {
+  return names.filter(
+    (name) => name !== keep && /^qalb-saleem-backup-.*\.json$/.test(name),
+  );
 }

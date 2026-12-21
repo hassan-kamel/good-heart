@@ -114,3 +114,41 @@ test('days the app was never opened break the streak', async () => {
   );
   assert.equal(sealed?.n, 16);
 });
+
+const allLate: DayItems = {
+  fard: {
+    fajr: 'qada',
+    dhuhr: 'qada',
+    asr: 'qada',
+    maghrib: 'qada',
+    isha: 'qada',
+  },
+};
+
+test('late prayers count toward the five-prayers streak', async () => {
+  const ctx = await makeCtx('2026-12-01T10:00:00Z');
+  await logOn(ctx, '2026-12-01', allLate);
+  await logOn(ctx, '2026-12-02', allLate);
+  await logOn(ctx, '2026-12-03', allLate);
+  const s = await getStreaks(ctx);
+  assert.equal(s.fivePrayers.current, 3);
+  assert.equal(s.perfectDay.current, 0);
+});
+
+test('an open day with a late prayer is not a break', async () => {
+  const ctx = await makeCtx('2026-12-01T10:00:00Z');
+  await logOn(ctx, '2026-12-01', allFive);
+  await logOn(ctx, '2026-12-02', allFive);
+  await logOn(ctx, '2026-12-03', { fard: { fajr: 'qada' } });
+  const s = await getStreaks(ctx);
+  assert.equal(s.fivePrayers.current, 2);
+});
+
+test('a missed prayer still breaks the five-prayers streak', async () => {
+  const ctx = await makeCtx('2026-12-01T10:00:00Z');
+  await logOn(ctx, '2026-12-01', allLate);
+  await logOn(ctx, '2026-12-02', { fard: { ...allLate.fard, asr: 'missed' } });
+  await logOn(ctx, '2026-12-03', allLate);
+  const s = await getStreaks(ctx);
+  assert.equal(s.fivePrayers.current, 1);
+});

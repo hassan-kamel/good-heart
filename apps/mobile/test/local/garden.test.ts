@@ -42,3 +42,17 @@ test('an exempt today makes the garden rest', async () => {
   const garden = await getGarden(ctx);
   assert.equal(garden.mood, 'resting');
 });
+
+test('late prayers keep the five-prayers plant alive', async () => {
+  const ctx = await makeCtx('2026-12-04T10:00:00Z');
+  await patchDayItems(ctx, '2026-12-04', {
+    fard: {
+      fajr: 'qada',
+      dhuhr: 'qada',
+      asr: 'qada',
+      maghrib: 'qada',
+      isha: 'qada',
+    },
+  });
+  assert.equal((await getGarden(ctx)).fivePrayersAlive, true);
+});

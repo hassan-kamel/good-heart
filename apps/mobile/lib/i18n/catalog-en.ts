@@ -66,6 +66,7 @@ export const catalogEn = {
   sealedScorecardSub: 'This summary is final after the midnight seal.',
   streakGoalName: (n: number) => `${n}-day streak`,
   noAwardsYet: 'No points logged for this day yet.',
+  firstDayHint: "Tap each prayer once you've prayed it.",
   openDayHint: 'No prayers logged yet. Start with any prayer.',
   noSession: 'Sign in to see your day.',
   haveAccount: 'Already have an account?',
@@ -109,6 +110,26 @@ export const catalogEn = {
   accountData: 'Your data',
   accountDataHint:
     'Your whole record lives on this phone only. Save a copy to a file, restore one, or erase everything.',
+  backupFolderTitle: 'A copy in a folder on your phone',
+  backupFolderChoose: 'Keep a copy in a folder',
+  backupFolderChooseAgain: 'Choose folder again',
+  backupFolderLast: (time: string) => `Last saved: ${time}`,
+  backupFolderError:
+    "Couldn't save to the folder. It may have been deleted or access removed.",
+  backupNudgeTitle: 'Keep a safe copy of your progress?',
+  backupNudgeChoose: 'Choose folder',
+  backupNudgeLater: 'Not now',
+  restoreOfferTitle: 'Restoring from an earlier install?',
+  restoreOfferPick: 'Choose backup folder',
+  restoreOfferNone: 'No readable backup in that folder.',
+  folderHasBackup: 'This folder holds a backup with more than this phone has.',
+  folderRestoreIt: 'Restore this backup',
+  folderKeepPhone: "Keep this phone's data and replace the folder's backup",
+  backupSaveNow: 'Save backup now',
+  backupIosNote:
+    'A backup survives deleting the app only if you save it outside it, for example to iCloud Drive or another app.',
+  eraseKeepsFolder:
+    "Your backup folder isn't touched. Delete it yourself if you want.",
   backupExport: 'Save a copy to a file',
   backupExportBusy: 'Preparing the file…',
   backupExportDone: 'The backup file is ready.',
@@ -167,15 +188,6 @@ export const catalogEn = {
   signInFailed: 'Could not sign in.',
   signUpFailed: 'Could not create the account.',
 
-  onboardingTitle: 'Log your day honestly.\nBy voice or by hand.',
-  onboardingLead:
-    'A minute in the evening is enough: say what you did today, or log manually in a few taps. قلب سليم scores and keeps your streaks.',
-  byVoice: 'By voice',
-  byVoiceSub: 'Daily recap',
-  byHand: 'By hand',
-  byHandSub: 'Quick choices for each prayer and act',
-  micNote:
-    'We ask for microphone permission only on the first recording. Speech becomes text, then the audio is discarded.',
   startVoice: 'Start voice recording',
   manualInstead: 'Log manually instead',
 
@@ -495,6 +507,11 @@ export const catalogEn = {
   notLoggedYetShort: 'Not logged yet',
   extrasDone: (n: number) => (n === 1 ? '1 extra' : `${n} extras`),
   progressSection: 'Your progress',
+  heroProgress: (n: number) => `${n} of 5 prayed today`,
+  heroKept: (d: number) => `Kept today · day ${d}`,
+  heroKeepGoing: (d: number) => `Keep it going: day ${d}`,
+  heroCelebrateTitle: 'All five prayed',
+  heroCelebrateBody: (d: number) => `May Allah bless you. Your streak: ${d}`,
   celebrateCta: 'Alhamdulillah',
   celebratePerfectTitle: 'A perfect day',
   celebratePerfectBody: (n: number) =>

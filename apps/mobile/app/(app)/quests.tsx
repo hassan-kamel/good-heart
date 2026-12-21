@@ -25,7 +25,7 @@ import {
 } from '../../components/ui';
 import { LocalError, fetchQuests, pickQuest } from '../../lib/local';
 import { copy } from '../../lib/copy';
-import { useDay } from '../../lib/day-store';
+import { requestBackup, useDay } from '../../lib/day-store';
 import { appFonts } from '../../lib/fonts';
 import type { QuestCard } from '../../lib/types';
 
@@ -79,6 +79,7 @@ export default function QuestsScreen() {
     setError(null);
     try {
       await pickQuest(templateKey);
+      requestBackup();
       await load();
       await refreshDay();
     } catch (err) {

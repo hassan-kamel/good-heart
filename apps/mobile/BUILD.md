@@ -60,6 +60,12 @@ Create an upload key once (keytool prompts for the password and owner name).
 Every future update must be signed with the same key; losing it means testers
 uninstall and reinstall.
 
+The key is what keeps people's data. Android installs an update over the old
+app, database included, only when both are signed with the same key. A new key
+forces an uninstall, and an uninstall deletes the database. Back up the `.jks`
+file and its password in a password manager, and never generate a new one for
+an app that is already out.
+
 ```bash
 keytool -genkeypair -v -storetype PKCS12 -keystore ~/good-heart-upload.jks \
   -alias good-heart-upload -keyalg RSA -keysize 2048 -validity 10000

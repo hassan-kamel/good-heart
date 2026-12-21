@@ -36,6 +36,8 @@ export {
 export {
   isPresent,
   isFive,
+  isAllPrayed,
+  hasMissedFard,
   isPerfect,
   dayTier,
   hasFardFailure,

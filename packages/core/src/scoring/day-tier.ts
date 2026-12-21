@@ -67,6 +67,18 @@ export function isFive(items: DayItems, ctx: ScoreCtx): boolean {
 }
 
 /**
+ * All five prayed, on time or late: jamaah, alone or qada. Feeds the
+ * five-prayers streak and the garden; the XP tier keeps the stricter isFive.
+ */
+export function isAllPrayed(items: DayItems, ctx: ScoreCtx): boolean {
+  if (!isFardApplicable(ctx)) return false;
+  return FARD_KEYS.every((key) => {
+    const status = fardStatus(items, key);
+    return status === 'jamaah' || status === 'alone' || status === 'qada';
+  });
+}
+
+/**
  * Perfect: Five + jamaah where expected + 5 post-prayer adhkar + morning &
  * evening + Quran ≥ tier + all planned night acts done.
  * Travel/illness: drop non-salah parts. Haid/nifas: drop fard (owner).
@@ -116,6 +128,11 @@ export function dayTier(items: DayItems, ctx: ScoreCtx): DayTier {
  * A fard already logged as missed or qada: the day can no longer reach Five,
  * so an open day with one is settled for the salah streaks.
  */
+/** A prayer marked missed; a late (qada) prayer is not a miss. */
+export function hasMissedFard(items: DayItems): boolean {
+  return FARD_KEYS.some((key) => fardStatus(items, key) === 'missed');
+}
+
 export function hasFardFailure(items: DayItems): boolean {
   return FARD_KEYS.some((key) => {
     const status = fardStatus(items, key);

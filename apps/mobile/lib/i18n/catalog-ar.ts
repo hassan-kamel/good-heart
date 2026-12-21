@@ -67,6 +67,7 @@ export const catalogAr = {
   sealedScorecardSub: 'هذا الملخص نهائي بعد ختم منتصف الليل.',
   streakGoalName: (n: number) => `سلسلة ${n} يومًا`,
   noAwardsYet: 'لم تُسجَّل نقاط بعد لهذا اليوم.',
+  firstDayHint: 'اضغط على كل صلاة بعد أن تصليها.',
   openDayHint: 'لم تُسجَّل صلوات بعد. ابدأ بأي صلاة.',
   noSession: 'سجّل دخولك لعرض يومك.',
   haveAccount: 'لديك حساب؟',
@@ -110,6 +111,24 @@ export const catalogAr = {
   accountData: 'بياناتك',
   accountDataHint:
     'كل سجلك محفوظ على هذا الجهاز فقط. احفظ نسخة في ملف، أو استعدها، أو امسح كل شيء.',
+  backupFolderTitle: 'نسخة في مجلد على هاتفك',
+  backupFolderChoose: 'احتفظ بنسخة في مجلد',
+  backupFolderChooseAgain: 'اختر المجلد مرة أخرى',
+  backupFolderLast: (time: string) => `آخر حفظ: ${time}`,
+  backupFolderError: 'تعذّر الحفظ في المجلد. ربما حُذف المجلد أو أُلغي الإذن.',
+  backupNudgeTitle: 'هل تحتفظ بنسخة آمنة من تقدّمك؟',
+  backupNudgeChoose: 'اختر مجلدًا',
+  backupNudgeLater: 'ليس الآن',
+  restoreOfferTitle: 'هل تستعيد بياناتك من تثبيت سابق؟',
+  restoreOfferPick: 'اختر مجلد النسخ',
+  restoreOfferNone: 'لم نجد نسخة صالحة في هذا المجلد.',
+  folderHasBackup: 'في هذا المجلد نسخة أحدث أو أكبر من بيانات هاتفك.',
+  folderRestoreIt: 'استعد هذه النسخة',
+  folderKeepPhone: 'احتفظ ببيانات الهاتف واستبدل نسخة المجلد',
+  backupSaveNow: 'احفظ نسخة الآن',
+  backupIosNote:
+    'تبقى النسخة بعد حذف التطبيق فقط إذا حفظتها خارجه، مثل iCloud Drive أو تطبيق آخر.',
+  eraseKeepsFolder: 'لن يُحذف مجلد النسخ. احذفه بنفسك إن أردت.',
   backupExport: 'حفظ نسخة في ملف',
   backupExportBusy: 'جارٍ تحضير الملف…',
   backupExportDone: 'تم تحضير ملف النسخة.',
@@ -170,15 +189,6 @@ export const catalogAr = {
   signUpFailed: 'تعذّر إنشاء الحساب.',
 
   // Onboarding
-  onboardingTitle: 'سجّل يومك بصدق.\nبصوتك أو يدويًا.',
-  onboardingLead:
-    'دقيقة في المساء تكفي: قل ما فعلت في يومك، أو سجّل يدويًا في خطوات قليلة. قلب سليم يحسب النقاط ويحفظ سلاسلك.',
-  byVoice: 'بالصوت',
-  byVoiceSub: 'ملخص يومي',
-  byHand: 'يدويًا',
-  byHandSub: 'اختيارات سريعة لكل صلاة وعمل',
-  micNote:
-    'نطلب إذن الميكروفون عند أول تسجيل فقط. يتحول صوتك إلى نص ثم يُحذف التسجيل.',
   startVoice: 'ابدأ التسجيل الصوتي',
   manualInstead: 'سجّل يدويًا بدلًا من ذلك',
 
@@ -521,6 +531,11 @@ export const catalogAr = {
           ? `${n} أعمال إضافية`
           : `${n} عملًا إضافيًا`,
   progressSection: 'تقدّمك',
+  heroProgress: (n: number) => `${n} من 5 صلوات اليوم`,
+  heroKept: (d: number) => `حافظت اليوم · اليوم ${d}`,
+  heroKeepGoing: (d: number) => `واصل: اليوم ${d}`,
+  heroCelebrateTitle: 'أتممت الصلوات الخمس',
+  heroCelebrateBody: (d: number) => `بارك الله فيك. سلسلتك: ${d}`,
   celebrateCta: 'الحمد لله',
   celebratePerfectTitle: 'يوم كامل',
   celebratePerfectBody: (n: number) =>

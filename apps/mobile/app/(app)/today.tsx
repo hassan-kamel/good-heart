@@ -20,6 +20,7 @@ import {
   StreakPill,
   StreakWeek,
 } from '../../components/gamification';
+import { BackupPrompts } from '../../components/backup-prompts';
 import { LeafGlyph } from '../../components/brand';
 import { brandCardGradient } from '../../components/gradient';
 import { Icon, type IconName } from '../../components/icons';
@@ -46,6 +47,8 @@ import type { JourneyData } from '../../lib/types';
 import { copy } from '../../lib/copy';
 import { prayerView, prayersPoints } from '../../lib/day-model';
 import { useDay } from '../../lib/day-store';
+import { heroLine } from '../../lib/hero';
+import { authStorage } from '../../lib/storage';
 import { weekFrom } from '../../lib/streaks';
 import { appFonts } from '../../lib/fonts';
 import {
@@ -56,6 +59,8 @@ import {
   groupedNumber,
   weekdayAr,
 } from '../../lib/format';
+
+const FIRST_HINT_KEY = 'goodheart.first-hint-dismissed.v1';
 
 export default function TodayScreen() {
   const {
@@ -77,10 +82,18 @@ export default function TodayScreen() {
   const [saveError, setSaveError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [quick, setQuick] = useState<FardKey | null>(null);
+  const [hintDismissed, setHintDismissed] = useState(
+    () => authStorage.getItem(FIRST_HINT_KEY) === '1',
+  );
+  const dismissHint = () => {
+    authStorage.setItem(FIRST_HINT_KEY, '1');
+    setHintDismissed(true);
+  };
   const { locale } = useLocale();
-  const perfectNow = streaks?.perfectDay;
-  const keptNow = perfectNow?.recent?.at(-1)?.state === 'done';
-  const shownStreak = useCountUp(perfectNow?.current ?? 0);
+  // The hero is the five-prayers streak: all five prayed, alone or late.
+  const fiveNow = streaks?.fivePrayers;
+  const keptNow = fiveNow?.recent?.at(-1)?.state === 'done';
+  const shownStreak = useCountUp(fiveNow?.current ?? 0);
   const shownSoFar = useCountUp(
     day ? prayersPoints(day.items, me?.jamaahExpected ?? true) : 0,
   );
@@ -120,11 +133,23 @@ export default function TodayScreen() {
     QURAN_TIER_PAGES.indexOf(tierPages as (typeof QURAN_TIER_PAGES)[number]) +
       1,
   );
-  const perfect = perfectNow;
-  const perfectCount = perfect?.current ?? 0;
+  const fiveStreak = fiveNow?.current ?? 0;
   const keptToday = keptNow;
-  const week = weekFrom(perfect);
-  const fiveCount = streaks?.fivePrayers.current ?? 0;
+  const week = weekFrom(fiveNow);
+  const perfectCount = streaks?.perfectDay.current ?? 0;
+  const prayedToday = FARD_KEYS.filter((key) => {
+    const status = day.items.fard?.[key];
+    return status === 'jamaah' || status === 'alone' || status === 'qada';
+  }).length;
+  const hero = heroLine({ prayedToday, keptToday, current: fiveStreak });
+  const heroText =
+    hero.kind === 'kept'
+      ? copy.heroKept(hero.day)
+      : hero.kind === 'keepGoing'
+        ? copy.heroKeepGoing(hero.day)
+        : copy.heroProgress(hero.prayed);
+  // Nothing logged on any day yet: the very first visit.
+  const firstDay = (journey?.lifetimeActiveDays ?? 0) === 0;
   const noPrayersYet =
     !locked && FARD_KEYS.every((key) => !day.items.fard?.[key]);
   const saveFeedback = lastSave
@@ -189,7 +214,7 @@ export default function TodayScreen() {
           <Enter index={0}>
             <Card
               onPress={goProfile}
-              accessibilityLabel={`${copy.perfectDayStreak}، ${daysAr(perfectCount)}`}
+              accessibilityLabel={`${copy.fivePrayers}، ${daysAr(fiveStreak)}، ${heroText}`}
               style={[styles.flameCard, brandCardGradient]}
             >
               <View style={styles.skRow}>
@@ -197,17 +222,10 @@ export default function TodayScreen() {
                   <FlameTile />
                 </Breathe>
                 <View style={styles.flex}>
-                  <Text style={styles.kLabel}>{copy.perfectDayStreak}</Text>
-                  <Text style={styles.meta}>
-                    {keptToday
-                      ? copy.keptToday
-                      : copy.reachNext(perfectCount + 1)}
-                  </Text>
+                  <Text style={styles.kLabel}>{copy.fivePrayers}</Text>
+                  <Text style={styles.meta}>{heroText}</Text>
                 </View>
-                <StreakPill
-                  count={shownStreak}
-                  unit={dayUnitAr(perfectCount)}
-                />
+                <StreakPill count={shownStreak} unit={dayUnitAr(fiveStreak)} />
               </View>
               {week.length > 0 ? <StreakWeek days={week} /> : null}
             </Card>
@@ -236,7 +254,17 @@ export default function TodayScreen() {
               {saveFeedback}
             </Banner>
           ) : null}
-          {noPrayersYet ? (
+          <BackupPrompts />
+          {noPrayersYet && firstDay && !hintDismissed ? (
+            <Banner
+              tone="accent"
+              icon="sparkle"
+              onDismiss={dismissHint}
+              dismissLabel={copy.close}
+            >
+              {copy.firstDayHint}
+            </Banner>
+          ) : noPrayersYet ? (
             <Banner tone="muted">{copy.openDayHint}</Banner>
           ) : null}
           {FARD_KEYS.map((key, i) => (
@@ -296,9 +324,9 @@ export default function TodayScreen() {
           ) : null}
           <View style={styles.grid2}>
             <ProgressTile
-              icon="mosque"
-              label={copy.fivePrayers}
-              value={`${fiveCount} ${dayUnitAr(fiveCount)}`}
+              icon="trophy"
+              label={copy.perfectDayStreak}
+              value={`${perfectCount} ${dayUnitAr(perfectCount)}`}
               onPress={() => router.push('/(app)/history')}
             />
             <ProgressTile
