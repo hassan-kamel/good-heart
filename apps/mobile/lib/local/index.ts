@@ -60,7 +60,7 @@ export async function catchUp(): Promise<void> {
 /** The profile, with voice on only when this phone recognizes speech offline. */
 export async function fetchMe(): Promise<MeData> {
   const me = await getProfile(await local());
-  return { ...me, features: { ...me.features, voice: voiceAvailable() } };
+  return { ...me, features: { ...me.features, voice: await voiceAvailable() } };
 }
 export async function updateProfile(patch: ProfilePatch): Promise<MeData> {
   await patchProfile(await local(), patch);

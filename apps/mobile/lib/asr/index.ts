@@ -23,9 +23,12 @@ export function createAsrPort(
   return createNativeAsr();
 }
 
-/** True when this phone can recognize speech without a network. */
-export function voiceAvailable(): boolean {
-  return defaultAsrPort.available();
+/**
+ * True when this phone can recognize the app language without a network.
+ * Asked again on each call, so a newly installed language turns voice on.
+ */
+export function voiceAvailable(): Promise<boolean> {
+  return defaultAsrPort.ready();
 }
 
 /** Default app port (resolved once; override via createAsrPort for tests). */

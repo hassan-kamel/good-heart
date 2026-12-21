@@ -19,7 +19,9 @@ export type AsrSession = {
  * recap). File-based / one-shot recognition can wrap the same handlers.
  */
 export type StreamingAsrPort = {
-  /** True when this port can start a recognition session. */
+  /** Checks the device once; resolves true when sessions can start. */
+  ready(): Promise<boolean>;
+  /** The last `ready` answer (false until it resolves). */
   available(): boolean;
   /** Stable id for debugging / optional transcript provider field. */
   readonly provider: string;

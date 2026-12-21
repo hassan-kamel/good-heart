@@ -7,6 +7,10 @@ export type SpeechModule = {
   isRecognitionAvailable: () => boolean;
   supportsOnDeviceRecognition: () => boolean;
   requestPermissionsAsync: () => Promise<PermissionResult>;
+  getSupportedLocales: (options: object) => Promise<{
+    locales: string[];
+    installedLocales: string[];
+  }>;
   start: (options: {
     lang: string;
     interimResults: boolean;
@@ -44,6 +48,25 @@ function loadModule(): SpeechModule | null {
   }
 }
 
+export type PlatformInfo = { os: string; version: number };
+
+function loadPlatform(): PlatformInfo {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { Platform } = require('react-native') as {
+      Platform: { OS: string; Version: number | string };
+    };
+    return { os: Platform.OS, version: Number(Platform.Version) || 0 };
+  } catch {
+    return { os: 'unknown', version: 0 };
+  }
+}
+
+/** Same language: 'ar-SA', 'ar_EG' and 'ar' all match 'ar'. */
+function languageOf(locale: string): string {
+  return locale.toLowerCase().split(/[-_]/)[0] ?? '';
+}
+
 function recognitionReady(mod: SpeechModule | null): boolean {
   if (!mod) return false;
   try {
@@ -74,14 +97,35 @@ function onDeviceSupported(mod: SpeechModule | null): boolean {
  */
 export function createNativeAsr(
   mod: SpeechModule | null = loadModule(),
+  platform: PlatformInfo = loadPlatform(),
 ): StreamingAsrPort {
-  const ready = () => recognitionReady(mod) && onDeviceSupported(mod);
+  // The installed on-device locale for the app language; null means no voice.
+  let installed: string | null = null;
+
+  const check = async (): Promise<boolean> => {
+    installed = null;
+    if (!mod || !recognitionReady(mod) || !onDeviceSupported(mod)) return false;
+    // Android only builds the on-device recognizer from API 33; below that
+    // the library falls back to the default, usually online, recognizer.
+    if (platform.os === 'android' && platform.version < 33) return false;
+    try {
+      const { installedLocales } = await mod.getSupportedLocales({});
+      const want = languageOf(speechRecognitionLang());
+      installed = installedLocales.find((l) => languageOf(l) === want) ?? null;
+    } catch {
+      installed = null;
+    }
+    return installed !== null;
+  };
 
   return {
     provider: 'native-on-device',
-    available: ready,
+    ready: check,
+    available: () => installed !== null,
     start(handlers) {
-      if (!mod || !ready()) return null;
+      const lang = installed;
+      if (!mod || !lang) return null;
+
       let stopped = false;
       let ended = false;
       let finalText = '';
@@ -143,7 +187,7 @@ export function createNativeAsr(
 
         try {
           mod.start({
-            lang: speechRecognitionLang(),
+            lang,
             interimResults: true,
             continuous: true,
             requiresOnDeviceRecognition: true,

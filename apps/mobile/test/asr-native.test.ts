@@ -11,6 +11,7 @@ function fakeSpeech(options: {
   available?: boolean;
   onDevice?: boolean;
   granted?: boolean;
+  installed?: string[];
 }) {
   const listeners = new Map<string, Listener[]>();
   const starts: Parameters<SpeechModule['start']>[0][] = [];
@@ -18,6 +19,10 @@ function fakeSpeech(options: {
     isRecognitionAvailable: () => options.available ?? true,
     supportsOnDeviceRecognition: () => options.onDevice ?? true,
     requestPermissionsAsync: async () => ({ granted: options.granted ?? true }),
+    getSupportedLocales: async () => ({
+      locales: ['ar-SA', 'en-US'],
+      installedLocales: options.installed ?? ['ar_SA', 'en-US'],
+    }),
     start: (opts) => {
       starts.push(opts);
     },
@@ -33,6 +38,8 @@ function fakeSpeech(options: {
   };
   return { mod, starts, emit };
 }
+
+const IOS = { os: 'ios', version: 18 } as const;
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
@@ -59,9 +66,10 @@ describe('on-device voice only', () => {
     assert.equal(heard, 'fixture');
   });
 
-  test('no on-device support means unavailable', () => {
+  test('no on-device support means unavailable', async () => {
     const { mod, starts } = fakeSpeech({ onDevice: false });
-    const port = createNativeAsr(mod);
+    const port = createNativeAsr(mod, IOS);
+    assert.equal(await port.ready(), false);
     assert.equal(port.available(), false);
     const session = port.start({
       onText: () => undefined,
@@ -72,13 +80,47 @@ describe('on-device voice only', () => {
     assert.equal(starts.length, 0);
   });
 
-  test('no speech module means unavailable', () => {
-    assert.equal(createNativeAsr(null).available(), false);
+  test('no speech module means unavailable', async () => {
+    const port = createNativeAsr(null, IOS);
+    assert.equal(await port.ready(), false);
+    assert.equal(port.available(), false);
+  });
+
+  test('on-device English but no on-device Arabic means unavailable in Arabic', async () => {
+    const { mod, starts } = fakeSpeech({ installed: ['en-US'] });
+    const port = createNativeAsr(mod, IOS);
+    assert.equal(await port.ready(), false);
+    assert.equal(
+      port.start({
+        onText: () => undefined,
+        onEnd: () => undefined,
+        onError: () => undefined,
+      }),
+      null,
+    );
+    assert.equal(starts.length, 0);
+  });
+
+  test('Android 12 (API 32) is unavailable even when it claims on-device support', async () => {
+    const port = createNativeAsr(fakeSpeech({}).mod, {
+      os: 'android',
+      version: 32,
+    });
+    assert.equal(await port.ready(), false);
+  });
+
+  test('Android 13 (API 33) with Arabic installed is available', async () => {
+    const port = createNativeAsr(fakeSpeech({}).mod, {
+      os: 'android',
+      version: 33,
+    });
+    assert.equal(await port.ready(), true);
   });
 
   test('start always passes requiresOnDeviceRecognition: true', async () => {
     const { mod, starts, emit } = fakeSpeech({});
-    const port = createNativeAsr(mod);
+    const port = createNativeAsr(mod, IOS);
+    assert.equal(await port.ready(), true);
     assert.equal(port.available(), true);
     assert.equal(port.provider, 'native-on-device');
     const heard: string[] = [];
@@ -90,13 +132,16 @@ describe('on-device voice only', () => {
     await flush();
     assert.equal(starts.length, 1);
     assert.equal(starts[0]?.requiresOnDeviceRecognition, true);
+    // The installed on-device locale is used, not a guess.
+    assert.equal(starts[0]?.lang, 'ar_SA');
     emit('result', { isFinal: true, results: [{ transcript: 'صليت العصر' }] });
     assert.deepEqual(heard, ['صليت العصر']);
   });
 
   test('mic denied surfaces not-allowed and never starts', async () => {
     const { mod, starts } = fakeSpeech({ granted: false });
-    const port = createNativeAsr(mod);
+    const port = createNativeAsr(mod, IOS);
+    await port.ready();
     const code = await new Promise<string>((resolve) => {
       port.start({
         onText: () => undefined,
@@ -109,7 +154,7 @@ describe('on-device voice only', () => {
   });
 
   test('a port has no consent path', () => {
-    const port = createNativeAsr(fakeSpeech({}).mod);
+    const port = createNativeAsr(fakeSpeech({}).mod, IOS);
     assert.equal('needsConsent' in port, false);
   });
 });
