@@ -62,8 +62,9 @@ the app's own storage, which uninstalling deletes.
 - Logging the fifth prayer triggers the existing celebration pattern (count-up plus a short
   ceremony, as badges use) once per day. _(call: reuse the badge ceremony component, smaller)_
 - Prayed means status `jamaah`, `alone` or `qada` (prayed late, after its time). Today `isFive` in
-  `packages/core/src/scoring/day-tier.ts` accepts only `jamaah` and `alone`, so it changes to accept
-  `qada` too. That widens every five-prayers streak, the garden's five-prayers plant and the
+  `packages/core/src/scoring/day-tier.ts` accepts only `jamaah` and `alone`. `isFive` also decides
+  the day's XP tier, so it stays as it is; a new rule, `isAllPrayed` (also accepting `qada`), feeds
+  the five-prayers streak and the garden instead. That widens every five-prayers streak, the garden's five-prayers plant and the
   five-prayers streak badges, which is intended. `missed` never counts. The perfect-day rule
   (`isPerfect`) and XP scoring do not change: a late prayer still earns less and never makes a
   perfect day.
