@@ -1,5 +1,4 @@
-import { Tabs, router, usePathname } from 'expo-router';
-import { useEffect } from 'react';
+import { Tabs } from 'expo-router';
 import { RewardHost } from '../../components/reward-host';
 import { SidqTabBar, type TabItem } from '../../components/tab-bar';
 import { useCopy } from '../../lib/i18n/locale-context';
@@ -34,7 +33,6 @@ const HIDDEN = [
   'credits',
   'quests',
   'garden',
-  'onboarding',
   'profile',
 ] as const;
 
@@ -49,14 +47,6 @@ export default function AppLayout() {
 function AppTabs() {
   const copy = useCopy();
   const { day, me } = useDay();
-  const pathname = usePathname();
-  const needsWelcome = me?.onboarded === false;
-  useEffect(() => {
-    // First launch: the welcome screen once, before anything else.
-    if (needsWelcome && !pathname.endsWith('/onboarding')) {
-      router.replace('/(app)/onboarding');
-    }
-  }, [needsWelcome, pathname]);
   const missed = day ? missedPrayers(day.items).length : 0;
   const voiceOn = me?.features?.voice === true;
   const items = tabItems(copy, voiceOn);

@@ -536,7 +536,7 @@ function AccountDataCard({ onErased }: { onErased: () => void }) {
       setEraseOpen(false);
       setConfirm('');
       onErased();
-      router.replace('/(app)/onboarding');
+      router.replace('/(app)/today');
     } catch {
       setEraseError(copy.eraseAccountFailed);
     } finally {

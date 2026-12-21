@@ -47,6 +47,7 @@ import { copy } from '../../lib/copy';
 import { prayerView, prayersPoints } from '../../lib/day-model';
 import { useDay } from '../../lib/day-store';
 import { heroLine } from '../../lib/hero';
+import { authStorage } from '../../lib/storage';
 import { weekFrom } from '../../lib/streaks';
 import { appFonts } from '../../lib/fonts';
 import {
@@ -57,6 +58,8 @@ import {
   groupedNumber,
   weekdayAr,
 } from '../../lib/format';
+
+const FIRST_HINT_KEY = 'goodheart.first-hint-dismissed.v1';
 
 export default function TodayScreen() {
   const {
@@ -78,6 +81,13 @@ export default function TodayScreen() {
   const [saveError, setSaveError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [quick, setQuick] = useState<FardKey | null>(null);
+  const [hintDismissed, setHintDismissed] = useState(
+    () => authStorage.getItem(FIRST_HINT_KEY) === '1',
+  );
+  const dismissHint = () => {
+    authStorage.setItem(FIRST_HINT_KEY, '1');
+    setHintDismissed(true);
+  };
   const { locale } = useLocale();
   // The hero is the five-prayers streak: all five prayed, alone or late.
   const fiveNow = streaks?.fivePrayers;
@@ -137,6 +147,8 @@ export default function TodayScreen() {
       : hero.kind === 'keepGoing'
         ? copy.heroKeepGoing(hero.day)
         : copy.heroProgress(hero.prayed);
+  // Nothing logged on any day yet: the very first visit.
+  const firstDay = (journey?.lifetimeActiveDays ?? 0) === 0;
   const noPrayersYet =
     !locked && FARD_KEYS.every((key) => !day.items.fard?.[key]);
   const saveFeedback = lastSave
@@ -241,7 +253,16 @@ export default function TodayScreen() {
               {saveFeedback}
             </Banner>
           ) : null}
-          {noPrayersYet ? (
+          {noPrayersYet && firstDay && !hintDismissed ? (
+            <Banner
+              tone="accent"
+              icon="sparkle"
+              onDismiss={dismissHint}
+              dismissLabel={copy.close}
+            >
+              {copy.firstDayHint}
+            </Banner>
+          ) : noPrayersYet ? (
             <Banner tone="muted">{copy.openDayHint}</Banner>
           ) : null}
           {FARD_KEYS.map((key, i) => (

@@ -66,6 +66,7 @@ export const catalogEn = {
   sealedScorecardSub: 'This summary is final after the midnight seal.',
   streakGoalName: (n: number) => `${n}-day streak`,
   noAwardsYet: 'No points logged for this day yet.',
+  firstDayHint: "Tap each prayer once you've prayed it.",
   openDayHint: 'No prayers logged yet. Start with any prayer.',
   noSession: 'Sign in to see your day.',
   haveAccount: 'Already have an account?',
@@ -167,15 +168,6 @@ export const catalogEn = {
   signInFailed: 'Could not sign in.',
   signUpFailed: 'Could not create the account.',
 
-  onboardingTitle: 'Log your day honestly.\nBy voice or by hand.',
-  onboardingLead:
-    'A minute in the evening is enough: say what you did today, or log manually in a few taps. قلب سليم scores and keeps your streaks.',
-  byVoice: 'By voice',
-  byVoiceSub: 'Daily recap',
-  byHand: 'By hand',
-  byHandSub: 'Quick choices for each prayer and act',
-  micNote:
-    'We ask for microphone permission only on the first recording. Speech becomes text, then the audio is discarded.',
   startVoice: 'Start voice recording',
   manualInstead: 'Log manually instead',
 

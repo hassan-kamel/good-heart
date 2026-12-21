@@ -67,6 +67,7 @@ export const catalogAr = {
   sealedScorecardSub: 'هذا الملخص نهائي بعد ختم منتصف الليل.',
   streakGoalName: (n: number) => `سلسلة ${n} يومًا`,
   noAwardsYet: 'لم تُسجَّل نقاط بعد لهذا اليوم.',
+  firstDayHint: 'اضغط على كل صلاة بعد أن تصليها.',
   openDayHint: 'لم تُسجَّل صلوات بعد. ابدأ بأي صلاة.',
   noSession: 'سجّل دخولك لعرض يومك.',
   haveAccount: 'لديك حساب؟',
@@ -170,15 +171,6 @@ export const catalogAr = {
   signUpFailed: 'تعذّر إنشاء الحساب.',
 
   // Onboarding
-  onboardingTitle: 'سجّل يومك بصدق.\nبصوتك أو يدويًا.',
-  onboardingLead:
-    'دقيقة في المساء تكفي: قل ما فعلت في يومك، أو سجّل يدويًا في خطوات قليلة. قلب سليم يحسب النقاط ويحفظ سلاسلك.',
-  byVoice: 'بالصوت',
-  byVoiceSub: 'ملخص يومي',
-  byHand: 'يدويًا',
-  byHandSub: 'اختيارات سريعة لكل صلاة وعمل',
-  micNote:
-    'نطلب إذن الميكروفون عند أول تسجيل فقط. يتحول صوتك إلى نص ثم يُحذف التسجيل.',
   startVoice: 'ابدأ التسجيل الصوتي',
   manualInstead: 'سجّل يدويًا بدلًا من ذلك',
 
