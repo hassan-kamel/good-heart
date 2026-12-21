@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from 'react';
 import { AppState } from 'react-native';
+import { createBackupScheduler } from './backup-scheduler';
 import { copy } from './copy';
 import { addDaysIso } from './format';
 import {
@@ -20,6 +21,7 @@ import {
   fetchStreaks,
   fetchToday,
   patchDayItems,
+  syncBackupFolder,
 } from './local';
 import type {
   DayItems,
@@ -72,6 +74,19 @@ function dayFromResult(result: DayPatchResult): TodayDay {
  * screen (and the tab badge) shows the same state after a save. Everything
  * lives in the SQLite database on this phone.
  */
+/** One scheduler for the app: a burst of saves writes the folder once. */
+const backupScheduler = createBackupScheduler({
+  run: syncBackupFolder,
+  now: () => Date.now(),
+  setTimer: (fn, ms) => setTimeout(fn, ms),
+  clearTimer: (timer) => clearTimeout(timer as ReturnType<typeof setTimeout>),
+});
+
+/** Asks for a folder backup soon; call after anything that changes data. */
+export function requestBackup(): void {
+  backupScheduler.request();
+}
+
 export function DayProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<DayState>({
     day: null,
@@ -149,6 +164,7 @@ export function DayProvider({ children }: { children: ReactNode }) {
           lastSave: result,
           error: null,
         }));
+        requestBackup();
         return result;
       } catch (err) {
         if (err instanceof LocalError && err.code === 'day_locked') {
@@ -169,6 +185,8 @@ export function DayProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const sub = AppState.addEventListener('change', (next) => {
       if (next === 'active') void refresh();
+      // Leaving the app: write any pending backup now.
+      if (next === 'background') void backupScheduler.flush();
     });
     return () => sub.remove();
   }, [refresh]);

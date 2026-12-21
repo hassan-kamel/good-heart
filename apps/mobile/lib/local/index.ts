@@ -1,5 +1,11 @@
 import type { DayItems } from '@good-heart/core';
 import { voiceAvailable } from '../asr';
+import {
+  openSafFolder,
+  readFolderState,
+  saveFolderState,
+} from '../backup-folder';
+import { syncBackupFolderWith } from '../backup-sync';
 import type { HistoryGranularity, MeData } from '../types';
 import { exportBackup, importBackup, type Backup } from './backup';
 import { getBadges, markBadgesSeen as markSeen } from './badges';
@@ -18,6 +24,7 @@ import { defaultDayWriteHooks } from './hooks';
 import { getJourney } from './journey';
 import {
   getProfile,
+  readProfile,
   syncTimeZone,
   updateProfile as patchProfile,
   type ProfilePatch,
@@ -105,4 +112,19 @@ export async function restoreData(backup: Backup): Promise<void> {
   await importBackup(ctx, backup);
   await syncTimeZone(ctx);
   await sealPriorDays(ctx);
+}
+
+/**
+ * Writes the current data to the folder the person chose, if any. Never
+ * throws: the outcome is kept in the folder state for Profile to show.
+ */
+export async function syncBackupFolder(): Promise<void> {
+  await syncBackupFolderWith({
+    readState: readFolderState,
+    saveState: saveFolderState,
+    openFolder: openSafFolder,
+    exportBackup: async () => exportBackup(await local()),
+    now: () => new Date(),
+    timeZone: async () => (await readProfile(await local())).timeZone,
+  });
 }

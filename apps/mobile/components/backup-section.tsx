@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { pickBackupFile, shareBackupFile } from '../lib/backup-file';
 import { copy } from '../lib/copy';
+import { requestBackup } from '../lib/day-store';
 import { exportData, restoreData } from '../lib/local';
 import type { Backup, BackupSummary } from '../lib/local/backup';
 import {
@@ -63,6 +64,7 @@ export function BackupSection({ onRestored }: { onRestored: () => void }) {
     setBusy('import');
     try {
       await restoreData(pending.backup);
+      requestBackup();
       setPending(null);
       setNote({ tone: 'accent', text: copy.backupImportDone });
       onRestored();
