@@ -31,7 +31,14 @@ export const V1_TABLES: readonly V1TableName[] = [
   'prayer_exemptions',
 ];
 
-/** Brings the database up to SCHEMA_VERSION; safe to call on every open. */
+/**
+ * Brings the database up to SCHEMA_VERSION; safe to call on every open.
+ *
+ * Migrations only add: new tables, new columns with defaults, new indexes.
+ * Never drop, rename or rewrite rows. An update must keep every prayer,
+ * score, streak and badge the person has; test/local/update-safety.test.ts
+ * holds that line.
+ */
 export async function migrate(db: SqlDb): Promise<void> {
   await db.exec('PRAGMA foreign_keys = ON');
   const row = await db.get<{ user_version: number }>('PRAGMA user_version');
