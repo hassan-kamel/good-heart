@@ -187,3 +187,24 @@ test('time zone change keeps the date of earlier days', async () => {
   assert.equal(prev.items.fard?.isha, 'jamaah');
   assert.equal(typeof prev.lockedAt, 'string');
 });
+
+test('a late-prayer day earns the same xp as before', async () => {
+  const { makeCtx: make } = await import('../helpers/ctx');
+  const { patchDayItems: save } = await import('../../lib/local/days');
+  const ctx = await make('2026-12-01T10:00:00Z');
+  const r = await save(ctx, '2026-12-01', {
+    fard: {
+      fajr: 'qada',
+      dhuhr: 'qada',
+      asr: 'qada',
+      maghrib: 'qada',
+      isha: 'qada',
+    },
+  });
+  const row = await ctx.db.get<{ tier: string; xp_earned: number }>(
+    'SELECT tier, xp_earned FROM days',
+  );
+  assert.equal(row?.tier, 'present');
+  assert.equal(row?.xp_earned, 20);
+  assert.equal(r.xpDelta, 20);
+});

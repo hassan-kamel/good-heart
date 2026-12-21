@@ -5,6 +5,8 @@ import {
   computePerfectDayStreak,
   hasFardFailure,
   isFive,
+  isAllPrayed,
+  hasMissedFard,
   isPerfect,
   isPresent,
   publicConsistencyPercent,
@@ -102,12 +104,13 @@ export async function getStreaks(ctx: LocalContext): Promise<StreaksData> {
     const open = !day.locked_at;
     const salahOpen = open && !hasFardFailure(items);
 
+    // Late (qada) prayers count here; only a missed prayer breaks the day.
     fiveInputs.push({
       date: day.date,
-      qualifies: five,
+      qualifies: isAllPrayed(items, sctx),
       lockedEmpty,
       exemptionActive,
-      open: salahOpen,
+      open: open && !hasMissedFard(items),
     });
     perfectInputs.push({
       date: day.date,

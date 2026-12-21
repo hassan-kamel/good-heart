@@ -2,8 +2,8 @@ import {
   GARDEN_STAGES,
   computeFivePrayersStreak,
   computeGarden,
-  hasFardFailure,
-  isFive,
+  isAllPrayed,
+  hasMissedFard,
   isPresent,
   type DayStreakInput,
   type ExcuseKind,
@@ -51,10 +51,10 @@ export async function getGarden(ctx: LocalContext): Promise<GardenData> {
     const open = !day.locked_at;
     fiveInputs.push({
       date: day.date,
-      qualifies: isFive(items, sctx),
+      qualifies: isAllPrayed(items, sctx),
       lockedEmpty: Boolean(day.locked_at) && !present && !exemptionActive,
       exemptionActive,
-      open: open && !hasFardFailure(items),
+      open: open && !hasMissedFard(items),
     });
   }
 
