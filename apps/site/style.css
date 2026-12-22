@@ -1,0 +1,561 @@
+:root {
+  --ink: #111827;
+  --body: #374151;
+  --muted: #4b5563;
+  --line: #e5e7eb;
+  --page: #f8fafc;
+  --green: #166534;
+  --green-deep: #14532d;
+  --tint: #f0fdf4;
+  --tint-line: #bbf7d0;
+  --leaf: #86efac;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background-color: var(--page);
+  background-image:
+    linear-gradient(rgb(0 0 0 / 4%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(0 0 0 / 4%) 1px, transparent 1px);
+  background-size: 36px 36px;
+  font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+}
+
+a {
+  color: var(--green);
+}
+
+a:hover {
+  color: var(--green-deep);
+}
+
+:focus-visible {
+  outline: 3px solid #16a34a;
+  outline-offset: 3px;
+}
+
+h1,
+h2,
+h3,
+p,
+figure,
+blockquote {
+  margin: 0;
+}
+
+h1,
+h2,
+.brand {
+  font-family: Beiruti, serif;
+  font-weight: 700;
+}
+
+h1 {
+  font-size: clamp(44px, 6vw, 76px);
+  line-height: 1.1;
+}
+
+h2 {
+  font-size: clamp(34px, 4vw, 44px);
+  line-height: 1.2;
+}
+
+h3 {
+  font-size: 20px;
+}
+
+.wrap {
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: 24px;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.lead {
+  color: var(--body);
+  font-size: 17px;
+  line-height: 1.8;
+}
+
+.eyebrow {
+  color: var(--green);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.split {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 48px;
+  padding-block: 88px;
+}
+
+.split > * {
+  flex: 1 1 380px;
+  min-width: 0;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: 20px;
+}
+
+/* Verses and hadith */
+.ayah {
+  font-family: Amiri, serif;
+  color: var(--green-deep);
+  font-size: 22px;
+  line-height: 2;
+}
+
+.ref {
+  color: var(--muted);
+  font-family: 'IBM Plex Sans Arabic', sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+/* Header */
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 20px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  font-size: 28px;
+  text-decoration: none;
+}
+
+.top nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.top nav a {
+  padding: 10px 6px;
+  color: var(--body);
+  font-size: 15px;
+  text-decoration: none;
+}
+
+.top nav a:hover {
+  color: var(--green);
+}
+
+@media (max-width: 720px) {
+  .top nav {
+    order: 1;
+    width: 100%;
+  }
+}
+
+/* Buttons */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 0 20px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: var(--green);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.btn:hover {
+  background: var(--green-deep);
+  color: #fff;
+}
+
+.btn.light {
+  border-color: var(--line);
+  background: #fff;
+  color: var(--ink);
+}
+
+.btn.light:hover {
+  border-color: var(--tint-line);
+  background: var(--tint);
+  color: var(--ink);
+}
+
+.btn span {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.35;
+}
+
+.btn small {
+  font-size: 12px;
+  font-weight: 400;
+}
+
+/* Hero */
+.hero {
+  gap: 56px;
+  padding-block: 48px 72px;
+}
+
+.hero .stack {
+  flex-basis: 460px;
+  align-items: flex-start;
+  gap: 22px;
+}
+
+.hero .lead {
+  max-width: 540px;
+  font-size: 19px;
+}
+
+.hero figure {
+  padding: 14px 20px;
+  border: 1px solid var(--tint-line);
+  border-radius: 20px;
+  background: var(--tint);
+}
+
+.hero .ayah {
+  font-weight: 700;
+}
+
+.note {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.phone {
+  display: flex;
+  justify-content: center;
+}
+
+.phone img {
+  width: min(330px, 100%);
+  height: auto;
+  border: 12px solid var(--ink);
+  border-radius: 44px;
+  box-shadow: 0 30px 60px -20px rgb(22 101 52 / 35%);
+}
+
+/* Verse band */
+.band {
+  padding-block: 0 72px;
+}
+
+.band figure {
+  padding: 32px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: #fff;
+}
+
+.band .ayah {
+  color: var(--ink);
+  font-size: 26px;
+}
+
+.band .dark {
+  border-color: var(--green-deep);
+  background: var(--green-deep);
+}
+
+.band .dark .ayah {
+  color: #fff;
+  font-weight: 700;
+}
+
+.band .dark .ref {
+  color: var(--tint-line);
+}
+
+/* Features */
+.features {
+  border-block: 1px solid var(--line);
+  background: #fff;
+}
+
+.features .wrap {
+  display: grid;
+  gap: 40px;
+  padding-block: 80px;
+}
+
+.features .stack {
+  max-width: 640px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--page);
+}
+
+.card p {
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.card .ayah {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  color: var(--green-deep);
+  font-size: 17px;
+  line-height: 2;
+}
+
+.icon {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Hijri */
+.dates {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+}
+
+.dates > div {
+  flex: 0 1 240px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: #fff;
+}
+
+.date {
+  text-align: center;
+}
+
+.date b {
+  display: block;
+  color: var(--green);
+  font-family: Beiruti, serif;
+  font-size: 88px;
+  line-height: 1;
+}
+
+.date strong {
+  display: block;
+  font-size: 20px;
+}
+
+.date span {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.dates .white-days {
+  display: grid;
+  gap: 10px;
+  border-color: var(--tint-line);
+  background: var(--tint);
+  color: var(--green-deep);
+}
+
+.days {
+  display: flex;
+  gap: 8px;
+}
+
+.days span {
+  flex: 1;
+  padding: 10px 0;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  font-weight: 700;
+  text-align: center;
+}
+
+.white-days p {
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.white-days .ayah {
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+/* Badges */
+.badges {
+  background: var(--green-deep);
+  color: #fff;
+}
+
+.badges .eyebrow {
+  color: var(--leaf);
+}
+
+.badges .lead {
+  color: #dcfce7;
+}
+
+.badges .ayah {
+  color: #fff;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.badges .ref {
+  color: var(--tint-line);
+}
+
+.seals {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.seals li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 130px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.seals small {
+  padding: 2px 10px;
+  border: 1px solid var(--leaf);
+  border-radius: 999px;
+  color: var(--leaf);
+  font-size: 12px;
+}
+
+.seals .new {
+  border-color: #4ade80;
+  background: #4ade80;
+  color: var(--green-deep);
+}
+
+/* Privacy */
+.privacy {
+  display: grid;
+  gap: 32px;
+  padding-block: 88px;
+}
+
+.privacy .card {
+  background: #fff;
+}
+
+/* Download */
+.download {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 72px;
+  padding: 56px 32px;
+  border-radius: 32px;
+  background: linear-gradient(135deg, var(--green-deep), #15803d);
+  color: #fff;
+  text-align: center;
+}
+
+.download .ayah {
+  color: #fff;
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.download .ref,
+.download .note,
+.download a:not(.btn) {
+  color: var(--tint);
+}
+
+.download .actions {
+  justify-content: center;
+}
+
+.download .note {
+  max-width: 620px;
+}
+
+/* Footer */
+footer {
+  border-top: 1px solid var(--line);
+  background: #fff;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+footer .wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding-block: 18px;
+}
+
+footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+
+footer nav a {
+  padding-block: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
