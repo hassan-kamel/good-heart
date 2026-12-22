@@ -2,11 +2,11 @@ import type { FardKey, FardStatus } from '@good-heart/core';
 import type { CopyCatalog } from './catalog-ar';
 
 /**
- * English interface copy. Brand stays «قلب سليم»; Islamic prayer names stay
+ * English interface copy. The brand is «Soft Heart»; Islamic prayer names stay
  * transliterated. Direction is LTR when this catalog is active.
  */
 export const catalogEn = {
-  brand: 'قلب سليم',
+  brand: 'Soft Heart',
   today: 'Today',
   journey: 'Journey',
   profile: 'Profile',
@@ -148,7 +148,7 @@ export const catalogEn = {
   backupImportBusy: 'Restoring…',
   backupImportDone: 'Restored.',
   backupImportFailed: 'Could not restore. Your data is unchanged.',
-  backupInvalid: 'This is not a Qalb Saleem backup file.',
+  backupInvalid: 'This is not a Soft Heart backup file.',
   backupNewer:
     'This file comes from a newer app version. Update the app and try again.',
   eraseAccount: 'Erase all data',

@@ -1,4 +1,4 @@
-# good-heart (قلب سليم)
+# soft-heart (Soft Heart, قلب سليم)
 
 Repo memory for coding agents. The app is fully offline: no account, no server, no network
 request that carries user data.
@@ -8,7 +8,10 @@ request that carries user data.
 - No network request carrying user data, audio included. No analytics, crash reporting,
   telemetry, remote config, sign-in or account. `apps/mobile/test/no-network.test.ts` enforces it.
 - Voice uses on-device recognition only. No fallback to the OS speech service.
-- Display name `قلب سليم`; package scope `@good-heart/*`; bundle ID `app.goodheart.mobile`.
+- Display name: `Soft Heart` in English, `قلب سليم` in Arabic and under the app icon.
+- Package scope `@good-heart/*`. Never change the bundle ID `app.goodheart.mobile`, the
+  `goodheart.*` storage keys, `good-heart.db`, or the `qalb-saleem-backup` format and file names:
+  installed apps and saved backups depend on them.
 - Arabic UI uses Latin digits (0-9). Format numbers with `en-US` or plain strings, never `ar-EG`.
 - License GPL-3.0.
 

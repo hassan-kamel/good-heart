@@ -63,8 +63,8 @@ test('release workflow runs after green CI on main and dispatches both builds', 
     wf,
     /BASE="\$\{GITHUB_SERVER_URL\}\/\$\{GITHUB_REPOSITORY\}\/releases\/download\/\$\{VERSION\}"/,
   );
-  assert.match(wf, /\$\{BASE\}\/qalb-saleem\.apk/);
-  assert.match(wf, /\$\{BASE\}\/qalb-saleem-unsigned\.ipa/);
+  assert.match(wf, /\$\{BASE\}\/soft-heart\.apk/);
+  assert.match(wf, /\$\{BASE\}\/soft-heart-unsigned\.ipa/);
   assert.match(wf, /--notes "\$NOTES" --generate-notes/);
   assert.doesNotMatch(wf, /onrender|API_URL|DASHBOARD/);
 });
@@ -74,7 +74,7 @@ test('the APK is signed fail-closed and uploaded under the app name', () => {
   assert.match(apk, /\/tmp\/good-heart-upload\.jks/);
   assert.match(
     apk,
-    /gh release upload "\$TAG" \/tmp\/qalb-saleem\.apk --clobber/,
+    /gh release upload "\$TAG" \/tmp\/soft-heart\.apk --clobber/,
   );
   assert.match(apk, /ANDROID_KEYSTORE_BASE64/);
   assert.doesNotMatch(apk, /EXPO_PUBLIC_API_URL|softprops\/action-gh-release/);
@@ -90,9 +90,9 @@ test('the iOS build ships an unsigned IPA from a release archive', () => {
     ios,
     /-configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO archive/,
   );
-  assert.match(ios, /qalb-saleem-unsigned\.ipa/);
+  assert.match(ios, /soft-heart-unsigned\.ipa/);
   assert.match(
     ios,
-    /gh release upload "\$TAG" .*qalb-saleem-unsigned\.ipa --clobber/,
+    /gh release upload "\$TAG" .*soft-heart-unsigned\.ipa --clobber/,
   );
 });

@@ -9,7 +9,7 @@ export type { BackupFolderState };
 
 const STATE_KEY = 'goodheart.backup-folder.v1';
 
-/** «primary:Documents/Qalb Saleem» → «Documents/Qalb Saleem». */
+/** «primary:Documents/Soft Heart» → «Documents/Soft Heart». */
 function folderLabel(treeUri: string): string {
   const decoded = decodeURIComponent(treeUri);
   const tree = decoded.slice(decoded.lastIndexOf('/tree/') + 6);
@@ -24,7 +24,7 @@ function folderLabel(treeUri: string): string {
  */
 export async function chooseBackupFolder(): Promise<BackupFolderState | null> {
   if (Platform.OS !== 'android') return null;
-  // Start in Documents, where a «Qalb Saleem» folder is easy to find again.
+  // Start in Documents, where a «Soft Heart» folder is easy to find again.
   const result = await SAF.requestDirectoryPermissionsAsync(
     SAF.getUriForDirectoryInRoot('Documents'),
   );

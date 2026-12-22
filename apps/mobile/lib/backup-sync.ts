@@ -7,7 +7,7 @@ import {
 /** The chosen backup folder and how the last write went. */
 export type BackupFolderState = {
   uri: string;
-  /** Readable folder path, e.g. «Documents/Qalb Saleem». */
+  /** Readable folder path, e.g. «Documents/Soft Heart». */
   name: string;
   lastWrittenAt: string | null;
   lastError: string | null;

@@ -1,6 +1,6 @@
 # Contributing
 
-Thank you for helping with قلب سليم. The app's promise is simple: it works fully offline, there is
+Thank you for helping with Soft Heart (قلب سليم). The app's promise is simple: it works fully offline, there is
 no account, and a person's data never leaves their phone. Every change keeps that promise.
 
 ## Ground rules
