@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>قلب سليم · محاسبة يومية للنفس</title>
+    <meta
+      name="description"
+      content="سجّل صلواتك الخمس ووردك من القرآن في دقيقة. تطبيق مجاني مفتوح المصدر، يعمل دون إنترنت ودون حساب."
+    />
+    <link rel="icon" href="leaf.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&amp;family=Beiruti:wght@400;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;700&amp;display=swap"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="download.js"></script>
+  </head>
+  <body>
+    <header class="wrap top" id="top">
+      <a class="brand" href="#top"
+        ><img src="leaf.svg" alt="" width="34" height="34" />قلب سليم</a
+      >
+      <nav aria-label="أقسام الصفحة">
+        <a href="#features">المزايا</a><a href="#hijri">التقويم الهجري</a
+        ><a href="#badges">الشارات</a><a href="#privacy">الخصوصية</a>
+      </nav>
+      <a class="btn" href="#download">حمّل التطبيق</a>
+    </header>
+    <main>
+      <section class="wrap split hero">
+        <div class="stack">
+          <figure>
+            <blockquote class="ayah">
+              «أَلَا وَإِنَّ فِي الْجَسَدِ مُضْغَةً، إِذَا صَلَحَتْ صَلَحَ
+              الْجَسَدُ كُلُّهُ، وَإِذَا فَسَدَتْ فَسَدَ الْجَسَدُ كُلُّهُ،
+              أَلَا وَهِيَ الْقَلْبُ»
+            </blockquote>
+            <figcaption class="ref">متفق عليه</figcaption>
+          </figure>
+          <h1>حاسِب نفسك كل يوم،<br />بقلبٍ سليم</h1>
+          <p class="lead">
+            سجّل صلواتك الخمس ووردك من القرآن في دقيقة، وشاهد تقدّمك يكبر يومًا
+            بعد يوم: سلسلة أيام، حديقة تنمو، وشارات تحتفل بك حين تُتمّ يومك.
+          </p>
+          <div class="actions">
+            <a
+              class="btn"
+              data-asset=".apk"
+              href="https://github.com/hassan-kamel/soft-heart/releases/latest"
+              ><svg
+                width="26"
+                height="26"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path
+                  d="M3 17a9 9 0 0 1 18 0zM8 14.2a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm8 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2z"
+                  fill-rule="evenodd"
+                />
+                <path
+                  d="M7.5 9.5 5.6 6.2m10.9 3.3 1.9-3.3"
+                  stroke="currentColor"
+                  stroke-width="1.4"
+                  stroke-linecap="round"
+                /></svg
+              ><span
+                >حمّل لأندرويد<small>ملف <bdi data-file>APK</bdi></small></span
+              ></a
+            >
+            <a
+              class="btn light"
+              data-asset=".ipa"
+              href="https://github.com/hassan-kamel/soft-heart/releases/latest"
+              ><svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path
+                  d="M16.37 12.6c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.18-1.73-1.35-.14-2.64.8-3.33.8-.69 0-1.74-.78-2.87-.76-1.47.02-2.83.86-3.59 2.18-1.53 2.66-.39 6.6 1.1 8.76.73 1.06 1.6 2.24 2.73 2.2 1.1-.04 1.51-.71 2.84-.71 1.32 0 1.7.71 2.86.69 1.18-.02 1.93-1.07 2.65-2.13.84-1.22 1.18-2.41 1.2-2.47-.03-.01-2.3-.88-2.3-3.52zM14.2 6.13c.6-.73 1.01-1.75.9-2.76-.87.04-1.92.58-2.55 1.31-.56.65-1.05 1.69-.92 2.69.97.07 1.96-.49 2.57-1.24z"
+                /></svg
+              ><span
+                >حمّل للآيفون<small
+                  >ملف غير موقّع <bdi data-file>IPA</bdi></small
+                ></span
+              ></a
+            >
+          </div>
+          <p class="note">مجاني ومفتوح المصدر · يعمل دون إنترنت · دون حساب</p>
+        </div>
+        <div class="phone">
+          <img
+            src="today.webp"
+            width="585"
+            height="1266"
+            alt="شاشة اليوم في التطبيق: التاريخ الهجري، وسلسلة الصلوات الخمس، والصلوات المسجّلة بنقاطها"
+          />
+        </div>
+      </section>
+      <section class="wrap grid band" aria-label="آية وأثر">
+        <figure class="dark">
+          <blockquote class="ayah">
+            ﴿يَا أَيُّهَا الَّذِينَ آمَنُوا اتَّقُوا اللَّهَ وَلْتَنظُرْ نَفْسٌ
+            مَّا قَدَّمَتْ لِغَدٍ﴾
+          </blockquote>
+          <figcaption class="ref">سورة الحشر: 18</figcaption>
+        </figure>
+        <figure>
+          <blockquote class="ayah">
+            «حاسِبوا أنفسَكم قبل أن تُحاسَبوا، وزِنوا أنفسَكم قبل أن تُوزَنوا»
+          </blockquote>
+          <figcaption class="ref">أثر عن عمر بن الخطاب رضي الله عنه</figcaption>
+        </figure>
+      </section>
+      <section class="features" id="features">
+        <div class="wrap">
+          <div class="stack">
+            <h2>كل ما تحتاجه لمحاسبة يومك</h2>
+            <p class="lead">
+              دقيقة واحدة كل يوم تكفي. كل شيء يعمل على هاتفك، دون إنترنت.
+            </p>
+            <p class="ayah">
+              «أحبُّ الأعمالِ إلى اللهِ أدومُها وإن قلَّ»
+              <span class="ref">متفق عليه</span>
+            </p>
+          </div>
+          <div class="grid">
+            <article class="card">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7v5l3 2" />
+              </svg>
+              <h3>الصلوات الخمس</h3>
+              <p>
+                جماعة، منفردة، قضاء، أو فائتة: لكل حالة نقاطها، مع مواقيت تُحسب
+                على هاتفك من موقعك.
+              </p>
+              <p class="ayah">
+                ﴿إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا
+                مَّوْقُوتًا﴾ <span class="ref">النساء: 103</span>
+              </p>
+            </article>
+            <article class="card">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z" />
+                <path d="M4 19V5M9 7h6" />
+              </svg>
+              <h3>ورد القرآن</h3>
+              <p>سجّل صفحاتك كل يوم، وتابع تقدّمك نحو الختمة.</p>
+              <p class="ayah">
+                «اقرؤوا القرآنَ فإنه يأتي يومَ القيامةِ شفيعًا لأصحابه»
+                <span class="ref">رواه مسلم</span>
+              </p>
+            </article>
+            <article class="card">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 21c-4-3-7-6-7-10a7 7 0 0 1 14 0c0 4-3 7-7 10z" />
+                <path d="M12 8v6" />
+              </svg>
+              <h3>حديقتك تنمو</h3>
+              <p>تنمو حديقتك مع أيامك النشطة، ومزاجها يعكس أسبوعك.</p>
+              <p class="ayah">
+                ﴿وَمَا تُقَدِّمُوا لِأَنفُسِكُم مِّنْ خَيْرٍ تَجِدُوهُ عِندَ
+                اللَّهِ﴾ <span class="ref">البقرة: 110</span>
+              </p>
+            </article>
+            <article class="card">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 6h11M9 12h11M9 18h11" />
+                <path d="m3 6 1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2" />
+              </svg>
+              <h3>السنن والأذكار</h3>
+              <p>
+                السنن الرواتب والوتر والضحى، وأذكار الصباح والمساء، والصيام:
+                كلها في سجل يومك.
+              </p>
+              <p class="ayah">
+                ﴿فَاسْتَبِقُوا الْخَيْرَاتِ﴾
+                <span class="ref">البقرة: 148</span>
+              </p>
+            </article>
+            <article class="card">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2 8 12.7 4 8.8 9.5 8z"
+                />
+              </svg>
+              <h3>تحدّيات ومستويات</h3>
+              <p>تحدّيات قصيرة تضيف خطوات إلى رحلتك وترفع مستواك.</p>
+              <p class="ayah">
+                «سدِّدوا وقارِبوا، واعلموا أنه لن يُدخِلَ أحدَكم عملُه الجنة»
+                <span class="ref">متفق عليه</span>
+              </p>
+            </article>
+            <article class="card">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="9" y="3" width="6" height="11" rx="3" />
+                <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+              </svg>
+              <h3>سجّل بصوتك</h3>
+              <p>
+                قل ما فعلت اليوم، ويتحوّل كلامك إلى نص على هاتفك نفسه، إن كان
+                يتعرّف على الكلام دون إنترنت.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+      <section class="wrap split" id="hijri">
+        <div class="stack">
+          <span class="eyebrow">التقويم الهجري</span>
+          <h2>يومك يبدأ بتاريخه الهجري</h2>
+          <p class="lead">
+            التاريخ الهجري وفق تقويم أم القرى في رأس كل يوم، والميلادي تحته.
+          </p>
+          <figure>
+            <blockquote class="ayah">
+              ﴿إِنَّ عِدَّةَ الشُّهُورِ عِندَ اللَّهِ اثْنَا عَشَرَ شَهْرًا فِي
+              كِتَابِ اللَّهِ﴾
+            </blockquote>
+            <figcaption class="ref">سورة التوبة: 36</figcaption>
+          </figure>
+        </div>
+        <div class="dates">
+          <div class="date">
+            <span>الاثنين</span><b>12</b><strong>رجب</strong
+            ><span>1448 هـ · 21 ديسمبر 2026</span>
+          </div>
+          <div class="white-days">
+            <strong>الأيام البيض</strong>
+            <div class="days">
+              <span>13</span><span>14</span><span>15</span>
+            </div>
+            <p>صُمها من شهر هجري واحد لتكسب شارتها.</p>
+            <p class="ayah">
+              «إذا صُمتَ من الشهرِ ثلاثًا فصُم ثلاثَ عشرةَ وأربعَ عشرةَ وخمسَ
+              عشرةَ» <span class="ref">رواه الترمذي والنسائي</span>
+            </p>
+          </div>
+        </div>
+      </section>
+      <section class="badges" id="badges">
+        <div class="wrap split">
+          <div class="stack">
+            <span class="eyebrow">شارات واحتفالات</span>
+            <h2>أتممت يومك؟ نحتفل معك</h2>
+            <p class="lead">
+              يوم كامل، أو مستوى جديد، أو تحدٍّ أتممته: لكل لحظة احتفال قصير.
+              وترى أقرب الشارات إليك، وما بقي لكل منها.
+            </p>
+            <p class="ayah">
+              ﴿وَفِي ذَٰلِكَ فَلْيَتَنَافَسِ الْمُتَنَافِسُونَ﴾
+              <span class="ref">المطففين: 26</span>
+            </p>
+          </div>
+          <ul class="seals">
+            <li>
+              <svg
+                width="84"
+                height="84"
+                viewBox="0 0 104 104"
+                aria-hidden="true"
+              >
+                <path
+                  d="M52 4l12 9 15-1 5 14 13 8-4 14 4 14-13 8-5 14-15-1-12 9-12-9-15 1-5-14-13-8 4-14-4-14 13-8 5-14 15 1z"
+                  fill="#22C55E"
+                />
+                <path
+                  d="M38 53l10 10 18-20"
+                  stroke="#fff"
+                  stroke-width="6"
+                  fill="none"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                /></svg
+              >حارس الفجر<small class="new">جديد</small>
+            </li>
+            <li>
+              <svg
+                width="84"
+                height="84"
+                viewBox="0 0 104 104"
+                aria-hidden="true"
+              >
+                <path
+                  d="M52 4l12 9 15-1 5 14 13 8-4 14 4 14-13 8-5 14-15-1-12 9-12-9-15 1-5-14-13-8 4-14-4-14 13-8 5-14 15 1z"
+                  fill="#16A34A"
+                />
+                <path
+                  d="M52 32l6 12 13 2-9 9 2 13-12-6-12 6 2-13-9-9 13-2z"
+                  fill="#fff"
+                /></svg
+              >المستوى العاشر<small>مكتسبة</small>
+            </li>
+            <li>
+              <svg
+                width="84"
+                height="84"
+                viewBox="0 0 104 104"
+                aria-hidden="true"
+              >
+                <path
+                  d="M52 4l12 9 15-1 5 14 13 8-4 14 4 14-13 8-5 14-15-1-12 9-12-9-15 1-5-14-13-8 4-14-4-14 13-8 5-14 15 1z"
+                  fill="none"
+                  stroke="#86EFAC"
+                  stroke-width="2"
+                  stroke-dasharray="6 5"
+                />
+                <rect
+                  x="42"
+                  y="48"
+                  width="20"
+                  height="16"
+                  rx="3"
+                  fill="none"
+                  stroke="#86EFAC"
+                  stroke-width="3"
+                />
+                <path
+                  d="M46 48v-5a6 6 0 0 1 12 0v5"
+                  fill="none"
+                  stroke="#86EFAC"
+                  stroke-width="3"
+                /></svg
+              >شهر كامل<small>باقي 4</small>
+            </li>
+          </ul>
+        </div>
+      </section>
+      <section class="wrap privacy" id="privacy">
+        <div class="stack">
+          <h2>عبادتك بينك وبين ربك</h2>
+          <p class="ayah">
+            «إنَّ اللهَ لا ينظرُ إلى صُوَرِكم وأموالِكم، ولكن ينظرُ إلى قلوبِكم
+            وأعمالِكم» <span class="ref">رواه مسلم</span>
+          </p>
+        </div>
+        <div class="grid">
+          <article class="card">
+            <h3>لا حساب ولا خادم</h3>
+            <p>سجلك محفوظ على هاتفك وحده. لا تسجيل دخول، ولا تتبّع.</p>
+          </article>
+          <article class="card">
+            <h3>الصوت يبقى على هاتفك</h3>
+            <p>يتحوّل كلامك إلى نص على الهاتف، ولا يُرسل تسجيلك إلى أي مكان.</p>
+          </article>
+          <article class="card">
+            <h3>بياناتك ملكك</h3>
+            <p>احفظ نسخة في ملف، واستعدها متى شئت، أو امسح كل شيء من هاتفك.</p>
+          </article>
+        </div>
+      </section>
+      <section class="wrap" id="download">
+        <div class="download">
+          <h2>ابدأ محاسبة يومك الليلة</h2>
+          <figure>
+            <blockquote class="ayah">
+              ﴿يَوْمَ لَا يَنفَعُ مَالٌ وَلَا بَنُونَ ۝ إِلَّا مَنْ أَتَى
+              اللَّهَ بِقَلْبٍ سَلِيمٍ﴾
+            </blockquote>
+            <figcaption class="ref">سورة الشعراء: 88–89</figcaption>
+          </figure>
+          <div class="actions">
+            <a
+              class="btn light"
+              data-asset=".apk"
+              href="https://github.com/hassan-kamel/soft-heart/releases/latest"
+              ><svg
+                width="26"
+                height="26"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path
+                  d="M3 17a9 9 0 0 1 18 0zM8 14.2a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm8 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2z"
+                  fill-rule="evenodd"
+                />
+                <path
+                  d="M7.5 9.5 5.6 6.2m10.9 3.3 1.9-3.3"
+                  stroke="currentColor"
+                  stroke-width="1.4"
+                  stroke-linecap="round"
+                /></svg
+              ><span
+                >حمّل لأندرويد<small>ملف <bdi data-file>APK</bdi></small></span
+              ></a
+            >
+            <a
+              class="btn light"
+              data-asset=".ipa"
+              href="https://github.com/hassan-kamel/soft-heart/releases/latest"
+              ><svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path
+                  d="M16.37 12.6c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.18-1.73-1.35-.14-2.64.8-3.33.8-.69 0-1.74-.78-2.87-.76-1.47.02-2.83.86-3.59 2.18-1.53 2.66-.39 6.6 1.1 8.76.73 1.06 1.6 2.24 2.73 2.2 1.1-.04 1.51-.71 2.84-.71 1.32 0 1.7.71 2.86.69 1.18-.02 1.93-1.07 2.65-2.13.84-1.22 1.18-2.41 1.2-2.47-.03-.01-2.3-.88-2.3-3.52zM14.2 6.13c.6-.73 1.01-1.75.9-2.76-.87.04-1.92.58-2.55 1.31-.56.65-1.05 1.69-.92 2.69.97.07 1.96-.49 2.57-1.24z"
+                /></svg
+              ><span
+                >حمّل للآيفون<small
+                  >ملف غير موقّع <bdi data-file>IPA</bdi></small
+                ></span
+              ></a
+            >
+          </div>
+          <p class="note">
+            أندرويد: افتح الملف على هاتفك واسمح بالتثبيت من هذا المصدر.<br />آيفون:
+            وقّع الملف وثبّته بأداة مثل
+            <a href="https://altstore.io">AltStore</a> أو
+            <a href="https://sidestore.io">SideStore</a> وبحساب Apple الخاص بك.
+          </p>
+          <a href="https://github.com/hassan-kamel/soft-heart/releases"
+            >كل الإصدارات</a
+          >
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap">
+        <span>© 2026 قلب سليم · رخصة GPL-3.0</span>
+        <nav aria-label="روابط">
+          <a href="https://github.com/hassan-kamel/soft-heart"
+            >الكود على GitHub</a
+          ><a href="https://github.com/hassan-kamel/soft-heart/issues"
+            >أبلغ عن مشكلة</a
+          >
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

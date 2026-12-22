@@ -77,6 +77,8 @@ To contribute, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 - `apps/mobile`: the Expo (React Native) app. `lib/local/` keeps every record in one SQLite
   database on the phone.
+- `apps/site`: the [showcase page](https://hassan-kamel.github.io/soft-heart/), static files published
+  to GitHub Pages.
 - `packages/core`: scoring, streaks, badges, quests, garden and prayer-time rules, shared and
   tested in Node.
 - `packages/design-system`: colors, type and spacing.
