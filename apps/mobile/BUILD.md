@@ -85,7 +85,7 @@ gh secret set ANDROID_KEY_PASSWORD
 
 Push a semver tag. Workflow **Android APK Release** runs prebuild + Gradle for
 `arm64-v8a` and `armeabi-v7a`, signs with the release keystore, and attaches
-`qalb-saleem.apk` to a GitHub Release for that tag:
+`soft-heart.apk` to a GitHub Release for that tag:
 
 ```bash
 git tag v0.2.0
@@ -95,7 +95,7 @@ git push origin v0.2.0
 ## Test APK (no release)
 
 Pull requests that change `.github/workflows/android-release.yml` build the same
-APK, signed with the template debug key, and upload it as the `qalb-saleem-test-apk`
+APK, signed with the template debug key, and upload it as the `soft-heart-test-apk`
 workflow artifact (kept 7 days). Once the workflow is on `main`, run it by hand
 for any branch:
 
@@ -106,7 +106,7 @@ gh workflow run android-release.yml --ref <branch>
 ## iOS (unsigned IPA)
 
 Workflow **iOS IPA Release** runs on a macOS runner: `expo prebuild`, `pod install`, then an
-unsigned Release archive, zipped as `qalb-saleem-unsigned.ipa` and attached to the release. No
+unsigned Release archive, zipped as `soft-heart-unsigned.ipa` and attached to the release. No
 Apple account or secret is needed; people sign the IPA themselves to sideload it.
 
 To build it on a Mac (Xcode and CocoaPods installed):
@@ -121,5 +121,5 @@ LANG=en_US.UTF-8 pod install
 WORKSPACE=$(ls -d *.xcworkspace | head -n 1)
 xcodebuild -workspace "$WORKSPACE" -scheme "${WORKSPACE%.xcworkspace}" \
   -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO archive \
-  -archivePath /tmp/qalb-saleem.xcarchive
+  -archivePath /tmp/soft-heart.xcarchive
 ```

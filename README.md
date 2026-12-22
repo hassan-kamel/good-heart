@@ -1,4 +1,4 @@
-# Qalb Saleem
+# Soft Heart (قلب سليم)
 
 An Arabic-first daily worship log: the five prayers, Quran, adhkar and the habits you want to
 keep.
@@ -36,12 +36,12 @@ The app's interface is Arabic by default; English is available under Profile →
 
 ### Android
 
-Download `qalb-saleem.apk` from the [latest release](../../releases/latest), open it on your phone
+Download `soft-heart.apk` from the [latest release](../../releases/latest), open it on your phone
 and allow installs from that source.
 
 ### iPhone
 
-Each release has an unsigned `qalb-saleem-unsigned.ipa`. Sign and install it with a sideloading
+Each release has an unsigned `soft-heart-unsigned.ipa`. Sign and install it with a sideloading
 tool such as [AltStore](https://altstore.io) or [SideStore](https://sidestore.io) and your own
 Apple ID.
 
@@ -50,7 +50,7 @@ Apple ID.
 Updates never clear your data: every prayer, score, streak and badge stays on the phone.
 
 - **Backup folder (Android).** On Profile, under Backups, tap "Keep a copy in a folder" and pick a
-  folder, for example Documents/Qalb Saleem. The app keeps `qalb-saleem-backup.json` up to date
+  folder, for example Documents/Soft Heart. The app keeps `qalb-saleem-backup.json` up to date
   there, plus one dated copy per day for the last 30 days. The folder stays when you uninstall
   the app; only you can delete it.
 - **Restore after a reinstall.** A fresh install offers to restore from your backup folder.

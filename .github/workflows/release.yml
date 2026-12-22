@@ -66,8 +66,8 @@ jobs:
           NOTES=$(cat <<NOTES
           ## Install
 
-          - **Android:** [qalb-saleem.apk](${BASE}/qalb-saleem.apk)
-          - **iOS (unsigned):** [qalb-saleem-unsigned.ipa](${BASE}/qalb-saleem-unsigned.ipa), sideload it with your own signing tool
+          - **Android:** [soft-heart.apk](${BASE}/soft-heart.apk)
+          - **iOS (unsigned):** [soft-heart-unsigned.ipa](${BASE}/soft-heart-unsigned.ipa), sideload it with your own signing tool
 
           Both files are attached by their build workflows a few minutes after publishing.
           The app works fully offline: no account, and your data never leaves the phone.
