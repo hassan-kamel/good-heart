@@ -1,5 +1,6 @@
 {
   "files": {
+    "lib/about-links.ts": "Project links shown on the about screen; opened in the browser, never fetched.",
     "lib/sound-credits.ts": "Credit links shown on the credits screen; never fetched."
   }
 }

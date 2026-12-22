@@ -513,6 +513,12 @@ export default function ProfileScreen() {
 
           <AccountDataCard onErased={() => void refresh()} />
 
+          <GhostButton
+            icon="info"
+            label={copy.about}
+            onPress={() => router.push('/(app)/about')}
+          />
+
           <Meta>{copy.streakRule}</Meta>
         </View>
       </ScrollView>
