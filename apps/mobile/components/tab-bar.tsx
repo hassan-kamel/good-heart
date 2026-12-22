@@ -3,6 +3,7 @@ import type { Tabs } from 'expo-router';
 import type { ComponentProps } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { copy } from '../lib/copy';
 import { appFonts } from '../lib/fonts';
 import { haptic } from '../lib/haptics';
 import { Icon, type IconName } from './icons';
@@ -57,7 +58,7 @@ export function SidqTabBar({
     >
       <View
         role="tablist"
-        aria-label="التنقل الرئيسي"
+        aria-label={copy.mainNav}
         style={[styles.bar, { maxWidth: items.length * 96 + 16 }]}
       >
         {items.map((item) => {
@@ -68,7 +69,7 @@ export function SidqTabBar({
           const badge = badges?.[item.name];
           const showBadge = badge !== undefined && badge.count > 0;
           const a11yLabel = showBadge
-            ? `${item.label}، ${badge.label}`
+            ? `${item.label}${copy.comma}${badge.label}`
             : item.label;
           return (
             <PressableScale

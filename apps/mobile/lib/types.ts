@@ -1,4 +1,11 @@
-import type { DayItems, DayTier, FardKey, FardStatus } from '@good-heart/core';
+import type {
+  DayItems,
+  DayTier,
+  FardKey,
+  FardStatus,
+  GardenStageId,
+  JourneyStageId,
+} from '@good-heart/core';
 
 export type TodayDay = {
   date: string;
@@ -81,7 +88,7 @@ export type XpToNext = {
 
 export type JourneyData = {
   level: number;
-  stageId: string;
+  stageId: JourneyStageId;
   stageNameAr: string;
   totalXp: number;
   xpToNext: XpToNext;
@@ -154,7 +161,7 @@ export type MeData = {
 };
 
 export type GardenStageRow = {
-  id: string;
+  id: GardenStageId;
   nameAr: string;
   minLifetimeDays: number;
   unlocked: boolean;
@@ -163,7 +170,7 @@ export type GardenStageRow = {
 export type GardenData = {
   enabled: boolean;
   asOf: string;
-  stageId: string;
+  stageId: GardenStageId;
   stageNameAr: string;
   vitality: number;
   mood: 'thriving' | 'calm' | 'wilting' | 'resting';

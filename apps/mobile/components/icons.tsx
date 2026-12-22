@@ -1,5 +1,9 @@
 import { colors } from '@good-heart/design-system';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
+import { isRtl } from '../lib/rtl';
+
+const LEFT = 'M15 6l-6 6 6 6';
+const RIGHT = 'M9 6l6 6-6 6';
 
 /**
  * Design v2 line icons (24px grid, round caps). Paths come from
@@ -116,11 +120,10 @@ function renderPaths(
         </>
       );
     case 'chevronStart':
-      // Points toward the reading end in RTL (visually left).
-      return <Path d="M15 6l-6 6 6 6" {...common} />;
+      // Onward: left in Arabic, right in English.
+      return <Path d={isRtl() ? LEFT : RIGHT} {...common} />;
     case 'back':
-      // RTL back arrow points right.
-      return <Path d="M9 6l6 6-6 6" {...common} />;
+      return <Path d={isRtl() ? RIGHT : LEFT} {...common} />;
     case 'flame':
       return (
         <Path

@@ -31,6 +31,7 @@ import { appFonts } from '../../lib/fonts';
 import { formatPoints } from '../../lib/format';
 import { clearRecapDraft, getRecapDraft } from '../../lib/recap-draft';
 import { candidatePoints, describeCandidate } from '../../lib/voice';
+import { textStart } from '../../lib/rtl';
 
 /**
  * Review (handoff board 8): what was said, what the on-device parser
@@ -207,7 +208,7 @@ export default function TallyScreen() {
                 role="checkbox"
                 aria-checked={!off}
                 accessibilityState={{ checked: !off }}
-                accessibilityLabel={`${view.title}، ${formatPoints(points)}`}
+                accessibilityLabel={`${view.title}${copy.comma}${formatPoints(points)}`}
                 onPress={() => {
                   const next = new Set(excluded);
                   if (off) next.delete(candidate.act);
@@ -276,7 +277,7 @@ const styles = StyleSheet.create({
     color: colors.text,
     fontFamily: appFonts.uiBold,
     fontSize: typeScale.section,
-    textAlign: 'right',
+    ...textStart,
   },
   secTitle: {
     alignItems: 'center',
@@ -288,7 +289,7 @@ const styles = StyleSheet.create({
     color: colors.muted,
     fontFamily: appFonts.ui,
     fontSize: typeScale.caption,
-    textAlign: 'right',
+    ...textStart,
   },
   metaCenter: {
     color: colors.muted,
@@ -335,14 +336,14 @@ const styles = StyleSheet.create({
     color: colors.text,
     fontFamily: appFonts.uiBold,
     fontSize: typeScale.body,
-    textAlign: 'right',
+    ...textStart,
   },
   actionSub: {
     color: colors.muted,
     fontFamily: appFonts.ui,
     fontSize: typeScale.caption,
     lineHeight: typeScale.caption * 1.5,
-    textAlign: 'right',
+    ...textStart,
   },
   totalBar: {
     backgroundColor: colors.surface,

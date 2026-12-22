@@ -28,6 +28,7 @@ import { copy } from '../../lib/copy';
 import { useDay } from '../../lib/day-store';
 import { appFonts } from '../../lib/fonts';
 import type { GardenData } from '../../lib/types';
+import { textStart } from '../../lib/rtl';
 
 const MOOD_COPY: Record<GardenMood, string> = {
   thriving: copy.gardenMoodThriving,
@@ -148,7 +149,9 @@ export default function GardenScreen() {
 
           <Card style={[styles.heroCard, brandCardGradient]}>
             <GardenArt stageId={stageId} mood={mood} size={240} />
-            <Text style={styles.stageName}>{garden.stageNameAr}</Text>
+            <Text style={styles.stageName}>
+              {copy.gardenStageNames[garden.stageId]}
+            </Text>
             <Chip tone={moodTone(mood)}>{MOOD_COPY[mood]}</Chip>
             <Text style={styles.meta}>
               {copy.gardenVitality}: {garden.vitality}%
@@ -165,7 +168,7 @@ export default function GardenScreen() {
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={styles.stageRow}
             >
-              {[...garden.stages].reverse().map((stage) => (
+              {garden.stages.map((stage) => (
                 <View key={stage.id} style={styles.stageCell}>
                   <GardenStageChip
                     stageId={stage.id as GardenStageId}
@@ -180,7 +183,7 @@ export default function GardenScreen() {
                     ]}
                     numberOfLines={1}
                   >
-                    {stage.nameAr}
+                    {copy.gardenStageNames[stage.id]}
                   </Text>
                 </View>
               ))}
@@ -189,7 +192,7 @@ export default function GardenScreen() {
               <View style={styles.next}>
                 <Text style={styles.meta}>
                   {copy.gardenNextStage(
-                    next.nameAr,
+                    copy.gardenStageNames[next.id],
                     next.minLifetimeDays - garden.lifetimeActiveDays,
                   )}
                 </Text>
@@ -231,7 +234,7 @@ const styles = StyleSheet.create({
     fontFamily: appFonts.ui,
     fontSize: typeScale.body,
     color: colors.muted,
-    textAlign: 'right',
+    ...textStart,
   },
   heroCard: {
     alignItems: 'center',
@@ -249,13 +252,13 @@ const styles = StyleSheet.create({
     fontFamily: appFonts.ui,
     fontSize: typeScale.caption,
     color: colors.muted,
-    textAlign: 'right',
+    ...textStart,
   },
   h2: {
     fontFamily: appFonts.uiBold,
     fontSize: typeScale.section,
     color: colors.text,
-    textAlign: 'right',
+    ...textStart,
   },
   ladder: {
     gap: space.sm,
@@ -263,7 +266,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.card,
   },
   stageRow: {
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     gap: space.sm,
     paddingVertical: space.xs,
   },
@@ -284,7 +287,7 @@ const styles = StyleSheet.create({
   },
   next: { gap: space.xs },
   stats: {
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     gap: space.sm,
   },
   stat: {
@@ -297,13 +300,13 @@ const styles = StyleSheet.create({
     fontFamily: appFonts.ui,
     fontSize: typeScale.caption,
     color: colors.muted,
-    textAlign: 'right',
+    ...textStart,
   },
   statNum: {
     fontFamily: appFonts.uiBold,
     fontSize: typeScale.section,
     color: colors.text,
-    textAlign: 'right',
+    ...textStart,
   },
   failed: {
     flex: 1,

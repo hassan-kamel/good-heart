@@ -37,9 +37,8 @@ import {
 import { copy } from '../../lib/copy';
 import {
   fardOptions,
-  MISC_LABELS,
   NIGHT_ACTS,
-  PLANNED_OPTIONS,
+  plannedOptions,
   QURAN_PAGES_SCORED,
   actCount,
   loggedPrayerCount,
@@ -58,7 +57,8 @@ import {
 } from '../../lib/day-model';
 import { useDay } from '../../lib/day-store';
 import { appFonts } from '../../lib/fonts';
-import { formatPoints, longDateAr } from '../../lib/format';
+import { formatPoints, longDate } from '../../lib/format';
+import { textStart } from '../../lib/rtl';
 
 const QADA_MAX = 5;
 
@@ -160,7 +160,7 @@ export default function ManualCheckScreen() {
       >
         <ScreenHeader
           title={copy.manualCheck}
-          subtitle={longDateAr(day.date)}
+          subtitle={longDate(day.date)}
           onBack={() =>
             router.canGoBack() ? router.back() : router.navigate('/(app)/today')
           }
@@ -196,7 +196,7 @@ export default function ManualCheckScreen() {
           <View style={styles.section}>
             <SectionHead
               title={copy.fivePrayers}
-              pill={`${loggedPrayerCount(draft)} من 5 صلوات`}
+              pill={copy.prayersLogged(loggedPrayerCount(draft))}
             />
             <View style={styles.stack}>
               {FARD_KEYS.map((key) => {
@@ -222,7 +222,7 @@ export default function ManualCheckScreen() {
                       ) : null}
                     </View>
                     <Segmented
-                      label={`حالة صلاة ${view.name}`}
+                      label={copy.prayerStatusLabel(view.name)}
                       options={fardOptions()}
                       value={view.status}
                       onChange={(status) => edit(setFard(draft, key, status))}
@@ -248,7 +248,9 @@ export default function ManualCheckScreen() {
               <Card style={styles.rowCard}>
                 <View style={styles.rowText}>
                   <Text style={styles.cardTitle}>{copy.qadaSection}</Text>
-                  <Meta>{copy.qadaHint} · كل صلاة +3</Meta>
+                  <Meta>
+                    {copy.qadaHint} · {copy.qadaEach}
+                  </Meta>
                 </View>
                 <Stepper
                   value={draft.qadaBacklog ?? 0}
@@ -266,10 +268,11 @@ export default function ManualCheckScreen() {
           <View style={styles.section}>
             <SectionHead
               title={copy.nightSection}
-              pill={`${nightDoneCount(draft)} من 3`}
+              pill={copy.countOf(nightDoneCount(draft), 3)}
             />
             <Card style={styles.stackCard}>
-              {NIGHT_ACTS.map(({ key, label }, index) => {
+              {NIGHT_ACTS.map((key, index) => {
+                const label = copy.nightActs[key];
                 const status = draft.night?.[key] ?? null;
                 return (
                   <View
@@ -284,7 +287,7 @@ export default function ManualCheckScreen() {
                     </View>
                     <Segmented
                       label={label}
-                      options={PLANNED_OPTIONS}
+                      options={plannedOptions()}
                       value={status}
                       onChange={(next) => edit(setNight(draft, key, next))}
                       disabled={locked}
@@ -357,7 +360,7 @@ export default function ManualCheckScreen() {
                 </View>
                 <Segmented
                   label={copy.fasting}
-                  options={PLANNED_OPTIONS}
+                  options={plannedOptions()}
                   value={draft.fasting ?? null}
                   onChange={(next) => edit({ ...draft, fasting: next })}
                   disabled={locked}
@@ -370,7 +373,7 @@ export default function ManualCheckScreen() {
           <View style={styles.section}>
             <SectionHead
               title={copy.miscSection}
-              pill={`${miscCount(draft)} من 9 · كل ذكر +1`}
+              pill={`${copy.countOf(miscCount(draft), 9)} · ${copy.miscEach}`}
             />
             <View style={styles.miscGrid}>
               {MISC_ADHKAR_KEYS.map((key) => {
@@ -390,7 +393,7 @@ export default function ManualCheckScreen() {
                     ]}
                   >
                     <CheckBox checked={on} />
-                    <Text style={styles.miscLabel}>{MISC_LABELS[key]}</Text>
+                    <Text style={styles.miscLabel}>{copy.miscAdhkar[key]}</Text>
                     <Text style={styles.miscPoints}>+1</Text>
                   </Pressable>
                 );
@@ -427,7 +430,7 @@ const styles = StyleSheet.create({
     color: colors.text,
     fontFamily: appFonts.uiBold,
     fontSize: typeScale.caption,
-    textAlign: 'right',
+    ...textStart,
   },
   progress: { gap: 10 },
   percent: {
@@ -530,7 +533,7 @@ const styles = StyleSheet.create({
     fontFamily: appFonts.ui,
     fontSize: 13,
     lineHeight: 13 * 1.7,
-    textAlign: 'right',
+    ...textStart,
   },
   neg: { color: colors.negative },
   summary: {
@@ -551,6 +554,6 @@ const styles = StyleSheet.create({
     fontSize: typeScale.display,
     fontVariant: ['tabular-nums'],
     lineHeight: typeScale.display * 1.05,
-    textAlign: 'right',
+    ...textStart,
   },
 });

@@ -18,6 +18,7 @@ import Svg, {
   Polygon,
   Stop,
 } from 'react-native-svg';
+import { copy } from '../lib/copy';
 import { appFonts } from '../lib/fonts';
 import type { BadgeTier } from '../lib/types';
 
@@ -380,7 +381,7 @@ export function StarSeal({
               { fontSize: size * 0.3, color: pal.ink },
             ]}
           >
-            ؟
+            {copy.questionMark}
           </Text>
         </View>
       ) : null}

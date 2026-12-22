@@ -18,6 +18,7 @@ import { useDay } from '../../lib/day-store';
 import { appFonts } from '../../lib/fonts';
 import { groupedNumber, progressLabel } from '../../lib/format';
 import type { JourneyData } from '../../lib/types';
+import { textStart, textEnd } from '../../lib/rtl';
 
 const TRACKS = [
   { key: 'prayer', label: copy.trackPrayer },
@@ -82,7 +83,9 @@ export default function JourneyScreen() {
         />
         <View style={styles.pad}>
           <Card style={styles.card}>
-            <Text style={styles.stage}>{journey.stageNameAr}</Text>
+            <Text style={styles.stage}>
+              {copy.journeyStages[journey.stageId]}
+            </Text>
             <Text style={styles.level}>
               {copy.level} {journey.level}
             </Text>
@@ -120,7 +123,7 @@ export default function JourneyScreen() {
                 >
                   <View style={styles.trackHead}>
                     <Text style={styles.trackLabel}>{track.label}</Text>
-                    <Text style={styles.trackMeta}>
+                    <Text style={[styles.trackMeta, textEnd()]}>
                       {copy.trackLevel(row.level)} · {groupedNumber(row.xp)}{' '}
                       {copy.steps}
                     </Text>
@@ -168,13 +171,13 @@ const styles = StyleSheet.create({
     color: colors.accent,
     fontFamily: appFonts.uiBold,
     fontSize: typeScale.section,
-    textAlign: 'right',
+    ...textStart,
   },
   level: {
     color: colors.text,
     fontFamily: appFonts.display,
     fontSize: typeScale.title,
-    textAlign: 'right',
+    ...textStart,
   },
   progress: { marginTop: space.sm },
   empty: { gap: 4, marginTop: space.sm },
@@ -190,12 +193,11 @@ const styles = StyleSheet.create({
     color: colors.text,
     fontFamily: appFonts.uiBold,
     fontSize: typeScale.body,
-    textAlign: 'right',
+    ...textStart,
   },
   trackMeta: {
     color: colors.muted,
     fontFamily: appFonts.ui,
     fontSize: typeScale.caption,
-    textAlign: 'left',
   },
 });

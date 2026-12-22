@@ -10,33 +10,8 @@ import {
   type SunnahKey,
 } from '@good-heart/core';
 import type { IconName } from '../components/icons';
-import { fardLabels } from './copy';
-import { MISC_LABELS } from './day-model';
-import { pagesAr } from './format';
-
-const SUNNAH_LABELS: Record<SunnahKey, string> = {
-  fajr: 'سنة الفجر',
-  dhuhr_before: 'سنة الظهر القبلية',
-  dhuhr_after: 'سنة الظهر البعدية',
-  maghrib: 'سنة المغرب',
-  isha: 'سنة العشاء',
-  duha: 'صلاة الضحى',
-};
-
-const FARD_RESULT: Record<FardStatus, string> = {
-  jamaah: 'جماعة',
-  alone: 'منفردة',
-  qada: 'قضاء',
-  missed: 'فائتة',
-};
-
-const PLANNED_SUB: Record<PlannedStatus, string> = {
-  planned: 'مخطط ومنجز',
-  unplanned: 'دون تخطيط',
-  planned_not_done: 'خُطط ولم يُنجز',
-};
-
-const NIGHT_LABELS = { qiyam: 'قيام الليل', witr: 'الوتر', wird: 'الورد' };
+import { copy, fardLabels } from './copy';
+import type { NightKey } from './day-model';
 
 export type CandidateView = {
   title: string;
@@ -63,7 +38,7 @@ export function describeCandidate(
       const status = candidate.value as FardStatus;
       const negative = status === 'missed' || status === 'qada';
       return {
-        title: `${fardLabels[key as FardKey]} ${FARD_RESULT[status]}`,
+        title: `${fardLabels[key as FardKey]} ${copy.prayerResults[status]}`,
         sub: quote(),
         icon: negative ? 'x' : 'check',
         negative,
@@ -71,15 +46,15 @@ export function describeCandidate(
     }
     case 'sunnah':
       return {
-        title: SUNNAH_LABELS[key as SunnahKey],
+        title: copy.sunnahNames[key as SunnahKey],
         sub: quote(),
         icon: 'check',
         negative: false,
       };
     case 'postPrayerAdhkar':
       return {
-        title: `أذكار ${fardLabels[key as FardKey]}`,
-        sub: 'أذكار بعد الصلاة',
+        title: copy.adhkarAfter(fardLabels[key as FardKey]),
+        sub: copy.extraPostAdhkar,
         icon: 'check',
         negative: false,
       };
@@ -87,10 +62,10 @@ export function describeCandidate(
       return {
         title:
           key === 'morning'
-            ? 'أذكار الصباح'
+            ? copy.extraMorning
             : key === 'evening'
-              ? 'أذكار المساء'
-              : 'أذكار الاستيقاظ',
+              ? copy.extraEvening
+              : copy.extraWaking,
         sub: quote(),
         icon: 'star',
         negative: false,
@@ -98,8 +73,8 @@ export function describeCandidate(
     case 'night': {
       const status = candidate.value as PlannedStatus;
       return {
-        title: NIGHT_LABELS[key as keyof typeof NIGHT_LABELS],
-        sub: PLANNED_SUB[status],
+        title: copy.nightActs[key as NightKey],
+        sub: copy.plannedResults[status],
         icon: 'moon',
         negative: status === 'planned_not_done',
       };
@@ -107,28 +82,28 @@ export function describeCandidate(
     case 'quran':
       if (key === 'pages') {
         return {
-          title: `قرآن · ${pagesAr(Number(candidate.value))}`,
-          sub: '+1 لكل صفحة',
+          title: copy.quranRead(copy.pagesCount(Number(candidate.value))),
+          sub: copy.perPage,
           icon: 'book',
           negative: false,
         };
       }
       return {
-        title: key === 'kahf' ? 'سورة الكهف' : 'حفظ نصف صفحة',
+        title: key === 'kahf' ? copy.kahf : copy.hifz,
         sub: quote(),
         icon: 'book',
         negative: false,
       };
     case 'fasting':
       return {
-        title: 'صيام نافلة',
-        sub: PLANNED_SUB[candidate.value as PlannedStatus],
+        title: copy.fasting,
+        sub: copy.plannedResults[candidate.value as PlannedStatus],
         icon: 'moon',
         negative: false,
       };
     default:
       return {
-        title: MISC_LABELS[key as MiscAdhkarKey],
+        title: copy.miscAdhkar[key as MiscAdhkarKey],
         sub: quote(),
         icon: 'star',
         negative: false,

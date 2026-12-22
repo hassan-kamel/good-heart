@@ -33,14 +33,15 @@ import { prayerView } from '../../lib/day-model';
 import { useDay } from '../../lib/day-store';
 import { appFonts } from '../../lib/fonts';
 import {
-  dateRangeAr,
-  dayMonthAr,
+  dateRange,
+  dayMonth,
   formatPoints,
   groupedNumber,
-  monthAr,
+  monthName,
   shiftHistoryAnchor,
-  shortWeekdayAr,
-  weekdayAr,
+  shortWeekday,
+  weekday,
+  withoutArticle,
 } from '../../lib/format';
 import type {
   DayItems,
@@ -48,6 +49,7 @@ import type {
   HistoryGranularity,
 } from '../../lib/types';
 import { useLoad } from '../../lib/use-load';
+import { textStart, textEnd } from '../../lib/rtl';
 
 const RANGES: readonly { value: HistoryGranularity; label: string }[] = [
   { value: 'daily', label: copy.ranges.daily },
@@ -138,7 +140,7 @@ export default function HistoryScreen() {
             <View style={styles.periodNav}>
               <PeriodButton
                 label={copy.prevPeriod}
-                icon="chevronStart"
+                icon="back"
                 disabled={!prev}
                 onPress={() => prev && setAnchor(prev)}
               />
@@ -153,7 +155,7 @@ export default function HistoryScreen() {
               </View>
               <PeriodButton
                 label={copy.nextPeriod}
-                icon="back"
+                icon="chevronStart"
                 disabled={!next}
                 onPress={() => next && setAnchor(next)}
               />
@@ -199,7 +201,7 @@ export default function HistoryScreen() {
                   accessible
                   accessibilityLabel={bars
                     .map((b) => `${b.label} ${b.value}`)
-                    .join('، ')}
+                    .join(copy.comma)}
                 >
                   {bars.map((bar) => (
                     <View key={bar.key} style={styles.col}>
@@ -262,7 +264,9 @@ export default function HistoryScreen() {
                 </Text>
                 {weeks.map((w, i) => (
                   <View key={w.from} style={styles.hbar}>
-                    <Text style={styles.hbarLabel}>أ{i + 1}</Text>
+                    <Text style={styles.hbarLabel}>
+                      {copy.weekShort(i + 1)}
+                    </Text>
                     <View style={styles.hbarTrack}>
                       <View
                         style={[
@@ -274,7 +278,9 @@ export default function HistoryScreen() {
                         ]}
                       />
                     </View>
-                    <Text style={styles.hbarValue}>{w.quranPages}</Text>
+                    <Text style={[styles.hbarValue, textEnd()]}>
+                      {w.quranPages}
+                    </Text>
                   </View>
                 ))}
                 <View style={styles.mt}>
@@ -332,17 +338,15 @@ function chartTag(range: HistoryGranularity): string {
 function rangeMeta(data: HistoryData): string {
   switch (data.granularity) {
     case 'daily':
-      return copy.todayRange(
-        `${weekdayAr(data.today)} ${dayMonthAr(data.today)}`,
-      );
+      return copy.todayRange(`${weekday(data.today)} ${dayMonth(data.today)}`);
     case 'weekly':
-      return copy.thisWeekRange(dateRangeAr(data.from, data.to));
+      return copy.thisWeekRange(dateRange(data.from, data.to));
     case 'monthly':
-      return `${monthAr(data.from)} ${data.from.slice(0, 4)}`;
+      return `${monthName(data.from)} ${data.from.slice(0, 4)}`;
     case 'yearly': {
       const first = data.buckets[0];
       return first
-        ? copy.sinceMonth(data.from.slice(0, 4), monthAr(first.from))
+        ? copy.sinceMonth(data.from.slice(0, 4), monthName(first.from))
         : data.from.slice(0, 4);
     }
   }
@@ -360,7 +364,7 @@ function barsFor(
       const source = items ?? {};
       const prayers = FARD_KEYS.map((key) => {
         const points = prayerView(source, key, jamaahExpected).totalPoints;
-        return { key, label: fardLabels[key].replace(/^ال/, ''), points };
+        return { key, label: withoutArticle(fardLabels[key]), points };
       });
       const rest =
         data.totals.points - prayers.reduce((s, p) => s + p.points, 0);
@@ -380,7 +384,7 @@ function barsFor(
     return [
       {
         key: data.from,
-        label: shortWeekdayAr(data.from),
+        label: shortWeekday(data.from),
         value: groupedNumber(data.totals.points),
         height: 100,
         on: data.totals.perfectDays > 0,
@@ -390,7 +394,7 @@ function barsFor(
   if (data.granularity === 'weekly') {
     return data.buckets.map((b) => ({
       key: b.key,
-      label: shortWeekdayAr(b.from),
+      label: shortWeekday(b.from),
       value: b.points === null ? '' : `${b.percent}%`,
       height: b.points === null ? 0 : b.percent,
       on: b.perfectDays > 0,
@@ -399,7 +403,10 @@ function barsFor(
   const max = Math.max(1, ...data.buckets.map((b) => b.points ?? 0));
   return data.buckets.map((b, i) => ({
     key: b.key,
-    label: data.granularity === 'monthly' ? `أ${i + 1}` : monthAr(b.from),
+    label:
+      data.granularity === 'monthly'
+        ? copy.weekShort(i + 1)
+        : monthName(b.from),
     value: b.points === null ? '' : groupedNumber(b.points),
     height: ((b.points ?? 0) / max) * 100,
     on: b.percent >= 85,
@@ -436,7 +443,7 @@ const styles = StyleSheet.create({
     color: colors.text,
     fontFamily: appFonts.uiBold,
     fontSize: typeScale.section,
-    textAlign: 'right',
+    ...textStart,
   },
   mb: { marginBottom: 6 },
   mt: { marginTop: 10 },
@@ -448,7 +455,7 @@ const styles = StyleSheet.create({
     fontSize: typeScale.stat,
     fontVariant: ['tabular-nums'],
     lineHeight: typeScale.stat * 1.2,
-    textAlign: 'right',
+    ...textStart,
   },
   goldInk: { color: colors.goldInk },
   accent: { color: colors.accent },
@@ -529,7 +536,7 @@ const styles = StyleSheet.create({
     fontFamily: appFonts.ui,
     fontSize: typeScale.micro,
     minWidth: 28,
-    textAlign: 'right',
+    ...textStart,
   },
   hbarTrack: {
     backgroundColor: colors.borderSoft,
@@ -545,6 +552,5 @@ const styles = StyleSheet.create({
     fontSize: typeScale.micro,
     fontVariant: ['tabular-nums'],
     minWidth: 22,
-    textAlign: 'left',
   },
 });

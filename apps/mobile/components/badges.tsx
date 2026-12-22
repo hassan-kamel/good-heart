@@ -175,7 +175,7 @@ export function BadgeTile({
       }}
       {...(onLongPress ? { onLongPress: () => onLongPress(badge) } : {})}
       accessibilityRole="button"
-      accessibilityLabel={`${title}${badge.isNew ? `، ${copy.tagNew}` : ''}${status ? `، ${status}` : ''}`}
+      accessibilityLabel={`${title}${badge.isNew ? `${copy.comma}${copy.tagNew}` : ''}${status ? `${copy.comma}${status}` : ''}`}
     >
       <View>
         <StarSeal badge={badge} size={68} delay={Math.min(index, 12) * 40} />
@@ -235,7 +235,7 @@ export function BadgeNearRow({
         onPress(badge);
       }}
       accessibilityRole="button"
-      accessibilityLabel={`${title}، ${copy.badgeRemaining(left)}`}
+      accessibilityLabel={`${title}${copy.comma}${copy.badgeRemaining(left)}`}
     >
       <StarSeal badge={badge} size={52} />
       <View style={styles.flex}>
