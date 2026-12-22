@@ -1,6 +1,7 @@
 import { Tabs } from 'expo-router';
 import { RewardHost } from '../../components/reward-host';
 import { SidqTabBar, type TabItem } from '../../components/tab-bar';
+import { withBackHistory } from '../../lib/back-history';
 import { useCopy } from '../../lib/i18n/locale-context';
 import { DayProvider, useDay } from '../../lib/day-store';
 import { missedPrayers } from '../../lib/day-model';
@@ -56,6 +57,8 @@ function AppTabs() {
     <>
       <Tabs
         initialRouteName="today"
+        backBehavior="history"
+        UNSTABLE_router={withBackHistory}
         screenOptions={{ headerShown: false }}
         tabBar={(props) => (
           <SidqTabBar
