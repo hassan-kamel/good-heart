@@ -83,6 +83,9 @@ jobs:
       - name: Build workspace packages for mobile
         run: npx turbo run build --filter=@good-heart/mobile^...
 
+      - name: Stamp the release version into the app
+        run: node scripts/set-app-version.mjs "$GITHUB_REF_NAME"
+
       - name: Generate Android native project
         working-directory: apps/mobile
         run: npx expo prebuild --platform android --non-interactive --clean
