@@ -27,6 +27,7 @@ import { useDay } from '../../lib/day-store';
 import { appFonts } from '../../lib/fonts';
 import { setRecapDraft } from '../../lib/recap-draft';
 import { formatTimer, useVoiceCapture } from '../../lib/use-voice';
+import { inputDirection, textStart } from '../../lib/rtl';
 
 const HALO = 200;
 
@@ -164,8 +165,7 @@ export default function RecordScreen() {
                 placeholderTextColor={colors.placeholder}
                 accessibilityLabel={copy.typeInstead}
                 multiline
-                textAlign="right"
-                style={styles.input}
+                style={[styles.input, inputDirection()]}
               />
             </View>
           ) : null}
@@ -222,7 +222,7 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     fontFamily: appFonts.uiBold,
     fontSize: typeScale.caption,
-    textAlign: 'right',
+    ...textStart,
   },
   input: {
     backgroundColor: colors.surface,
@@ -236,13 +236,12 @@ const styles = StyleSheet.create({
     minHeight: 120,
     padding: 14,
     textAlignVertical: 'top',
-    writingDirection: 'rtl',
   },
   bold: {
     color: colors.text,
     fontFamily: appFonts.uiBold,
     fontSize: typeScale.body,
-    textAlign: 'right',
+    ...textStart,
   },
   hint: {
     color: colors.muted,
@@ -250,7 +249,7 @@ const styles = StyleSheet.create({
     fontSize: typeScale.caption,
     lineHeight: typeScale.caption * 1.5,
     marginTop: 4,
-    textAlign: 'right',
+    ...textStart,
   },
   cta: {
     backgroundColor: colors.surface,

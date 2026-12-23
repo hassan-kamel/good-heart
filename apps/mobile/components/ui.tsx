@@ -20,9 +20,15 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { copy } from '../lib/copy';
 import { appFonts } from '../lib/fonts';
 import { formatPoints } from '../lib/format';
-import { directionStyle, rtl } from '../lib/rtl';
+import {
+  directionStyle,
+  inputDirection,
+  textDirection,
+  textStart,
+} from '../lib/rtl';
 import { Backdrop } from './backdrop';
 import { Brand } from './brand';
 import { gradient, micGradient, recordGradient } from './gradient';
@@ -38,7 +44,9 @@ export function Screen({
   children: ReactNode;
   style?: ViewStyle;
 }) {
-  return <View style={[styles.screen, style]}>{children}</View>;
+  return (
+    <View style={[styles.screen, directionStyle(), style]}>{children}</View>
+  );
 }
 
 /** Qalb Saleem page: grid + leaves behind content, safe-area aware, RTL-aware. */
@@ -65,7 +73,7 @@ export function BrandMark({ size = 56 }: { size?: number }) {
 
 export function Title({ children }: { children: ReactNode }) {
   return (
-    <Text role="heading" aria-level={1} style={styles.title}>
+    <Text role="heading" aria-level={1} style={[styles.title, textDirection()]}>
       {children}
     </Text>
   );
@@ -82,6 +90,7 @@ export function Body({
     <Text
       style={[
         styles.body,
+        textDirection(),
         tone === 'muted' && styles.muted,
         tone === 'negative' && styles.negative,
         tone === 'accent' && styles.accent,
@@ -105,6 +114,7 @@ export function Meta({
     <Text
       style={[
         styles.meta,
+        textDirection(),
         tone === 'negative' && styles.negative,
         tone === 'accent' && styles.accent,
         tone === 'strong' && styles.metaStrong,
@@ -122,7 +132,7 @@ export function ScreenHeader({
   eyebrow,
   subtitle,
   onBack,
-  backLabel = 'رجوع',
+  backLabel = copy.back,
   trailing,
 }: {
   title: string;
@@ -705,12 +715,11 @@ export function Banner({
 export function Field({ label, ...props }: TextInputProps & { label: string }) {
   return (
     <View style={styles.field}>
-      <Text style={styles.label}>{label}</Text>
+      <Text style={[styles.label, textDirection()]}>{label}</Text>
       <TextInput
         {...props}
         placeholderTextColor={colors.muted}
-        style={[styles.input, props.style]}
-        textAlign="right"
+        style={[styles.input, inputDirection(), props.style]}
       />
     </View>
   );
@@ -899,7 +908,6 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: colors.background,
-    ...rtl,
   },
   screenBody: { flex: 1 },
   title: {
@@ -907,24 +915,21 @@ const styles = StyleSheet.create({
     fontFamily: appFonts.display,
     fontSize: typeScale.title,
     lineHeight: typeScale.title * lineHeight.heading,
-    textAlign: 'right',
-    writingDirection: 'rtl',
+    ...textStart,
   },
   body: {
     color: colors.textSecondary,
     fontFamily: appFonts.ui,
     fontSize: typeScale.body,
     lineHeight: typeScale.body * lineHeight.body,
-    textAlign: 'right',
-    writingDirection: 'rtl',
+    ...textStart,
   },
   meta: {
     color: colors.muted,
     fontFamily: appFonts.ui,
     fontSize: typeScale.micro,
     lineHeight: typeScale.micro * lineHeight.caption,
-    textAlign: 'right',
-    writingDirection: 'rtl',
+    ...textStart,
   },
   metaStrong: { color: colors.textSecondary, fontFamily: appFonts.uiBold },
   center: { textAlign: 'center' },
@@ -946,14 +951,14 @@ const styles = StyleSheet.create({
     color: colors.muted,
     fontFamily: appFonts.ui,
     fontSize: typeScale.micro,
-    textAlign: 'right',
+    ...textStart,
   },
   subtitle: {
     color: colors.muted,
     fontFamily: appFonts.ui,
     fontSize: typeScale.caption,
     lineHeight: typeScale.caption * 1.6,
-    textAlign: 'right',
+    ...textStart,
   },
   iconButton: {
     alignItems: 'center',
@@ -987,7 +992,7 @@ const styles = StyleSheet.create({
     fontFamily: appFonts.uiBold,
     fontSize: typeScale.section,
     lineHeight: typeScale.section * lineHeight.heading,
-    textAlign: 'right',
+    ...textStart,
   },
   countPill: {
     backgroundColor: colors.accentSoft,
@@ -1183,15 +1188,14 @@ const styles = StyleSheet.create({
     fontFamily: appFonts.ui,
     fontSize: typeScale.caption,
     lineHeight: typeScale.caption * lineHeight.caption,
-    textAlign: 'right',
+    ...textStart,
   },
   field: { gap: space.sm },
   label: {
     color: colors.text,
     fontFamily: appFonts.uiBold,
     fontSize: typeScale.caption,
-    textAlign: 'right',
-    writingDirection: 'rtl',
+    ...textStart,
   },
   input: {
     backgroundColor: colors.surface,
@@ -1203,7 +1207,6 @@ const styles = StyleSheet.create({
     fontSize: typeScale.body,
     paddingHorizontal: space.lg,
     paddingVertical: space.md,
-    writingDirection: 'rtl',
   },
   primary: {
     alignItems: 'center',
@@ -1297,7 +1300,7 @@ const styles = StyleSheet.create({
     color: colors.text,
     fontFamily: appFonts.uiBold,
     fontSize: typeScale.caption,
-    textAlign: 'right',
+    ...textStart,
   },
   totalPoints: {
     color: colors.accent,
@@ -1316,7 +1319,7 @@ const styles = StyleSheet.create({
     lineHeight: typeScale.caption * 1.6,
     paddingHorizontal: 14,
     paddingVertical: space.md,
-    textAlign: 'right',
+    ...textStart,
   },
   toggle: {
     backgroundColor: colors.borderSoft,
@@ -1361,8 +1364,7 @@ const styles = StyleSheet.create({
     fontFamily: appFonts.ui,
     fontSize: 15,
     lineHeight: 15 * 1.8,
-    textAlign: 'right',
-    writingDirection: 'rtl',
+    ...textStart,
   },
   hl: {
     backgroundColor: colors.accentSoft,

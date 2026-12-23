@@ -165,37 +165,28 @@ export function setFard(
 
 /* Night acts and fasting use the planned / unplanned / planned-not-done scale. */
 
-export const NIGHT_ACTS = [
-  { key: 'qiyam', label: 'قيام الليل' },
-  { key: 'witr', label: 'الوتر' },
-  { key: 'wird', label: 'الورد' },
-] as const;
+export const NIGHT_ACTS = ['qiyam', 'witr', 'wird'] as const;
 
-export type NightKey = (typeof NIGHT_ACTS)[number]['key'];
+export type NightKey = (typeof NIGHT_ACTS)[number];
 
-export const PLANNED_OPTIONS = [
-  {
-    value: 'planned_not_done',
-    label: 'لم أُنجزه',
-    hint: formatPoints(plannedActScore('planned_not_done', false)),
-    tone: 'negative',
-  },
-  {
-    value: 'unplanned',
-    label: 'دون تخطيط',
-    hint: formatPoints(plannedActScore('unplanned', false)),
-  },
-  {
-    value: 'planned',
-    label: 'بتخطيط',
-    hint: formatPoints(plannedActScore('planned', false)),
-  },
-] as const satisfies readonly {
+/** Read on render, so the labels follow the chosen language. */
+export function plannedOptions(): {
   value: PlannedStatus;
   label: string;
   hint: string;
   tone?: 'negative';
-}[];
+}[] {
+  const option = (value: PlannedStatus) => ({
+    value,
+    label: copy.plannedOptions[value],
+    hint: formatPoints(plannedActScore(value, false)),
+  });
+  return [
+    { ...option('planned_not_done'), tone: 'negative' },
+    option('unplanned'),
+    option('planned'),
+  ];
+}
 
 export function plannedPoints(status: PlannedStatus | null | undefined) {
   return plannedActScore(status, false);
@@ -210,7 +201,7 @@ export function setNight(
 }
 
 export function nightDoneCount(items: DayItems): number {
-  return NIGHT_ACTS.filter(({ key }) => {
+  return NIGHT_ACTS.filter((key) => {
     const status = items.night?.[key];
     return status === 'planned' || status === 'unplanned';
   }).length;
@@ -237,18 +228,6 @@ export function setKahf(items: DayItems, on: boolean): DayItems {
 }
 
 /* Misc adhkar */
-
-export const MISC_LABELS: Record<MiscAdhkarKey, string> = {
-  istighfar: 'الاستغفار',
-  salawat: 'الصلاة على النبي ﷺ',
-  tasbih: 'التسبيح',
-  tahlil: 'التهليل',
-  takbir: 'التكبير',
-  hawqala: 'الحوقلة',
-  basmala: 'البسملة',
-  ayat_kursi: 'آية الكرسي',
-  other: 'أذكار أخرى',
-};
 
 export function miscCount(items: DayItems): number {
   return MISC_ADHKAR_KEYS.filter((key) => items.misc?.[key] === true).length;

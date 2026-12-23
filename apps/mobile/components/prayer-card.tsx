@@ -15,6 +15,7 @@ import { formatPoints } from '../lib/format';
 import { Icon } from './icons';
 import { FloatUp, PressableScale, enter, exit, popIn } from './motion';
 import { Card, Chip, GhostButton, Meta, Segmented } from './ui';
+import { textStart } from '../lib/rtl';
 
 /** Today's prayer card: single-open accordion (handoff board 4). */
 export function PrayerCard({
@@ -52,7 +53,7 @@ export function PrayerCard({
     <Card style={styles.card}>
       <PressableScale
         accessibilityRole="button"
-        accessibilityLabel={`${prayer.name}، ${line}`}
+        accessibilityLabel={`${prayer.name}${copy.comma}${line}`}
         accessibilityState={{ expanded: open }}
         aria-expanded={open}
         onPress={onToggle}
@@ -131,7 +132,9 @@ export function PrayerCard({
             <>
               <View style={styles.chips}>
                 <Chip tone={prayer.fardPoints < 0 ? 'negative' : 'positive'}>
-                  {status === 'missed' ? 'فائتة' : fardStatusLabels[status]}{' '}
+                  {status === 'missed'
+                    ? copy.prayerResults.missed
+                    : fardStatusLabels[status]}{' '}
                   {formatPoints(prayer.fardPoints)}
                 </Chip>
                 {prayer.extras
@@ -157,7 +160,7 @@ export function PrayerCard({
           ) : (
             <>
               <Segmented
-                label={`حالة صلاة ${prayer.name}`}
+                label={copy.prayerStatusLabel(prayer.name)}
                 options={fardOptions()}
                 value={status}
                 onChange={onQuickSet}
@@ -212,14 +215,14 @@ const styles = StyleSheet.create({
     fontFamily: appFonts.uiBold,
     fontSize: typeScale.section,
     lineHeight: typeScale.section * 1.3,
-    textAlign: 'right',
+    ...textStart,
   },
   time: {
     color: colors.muted,
     fontFamily: appFonts.ui,
     fontSize: typeScale.caption,
     lineHeight: typeScale.caption * 1.5,
-    textAlign: 'right',
+    ...textStart,
   },
   float: { top: -18 },
   body: {

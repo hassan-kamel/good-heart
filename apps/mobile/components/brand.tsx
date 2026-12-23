@@ -5,6 +5,7 @@ import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 import { copy } from '../lib/copy';
 import { appFonts } from '../lib/fonts';
 import { gradient } from './gradient';
+import { textStart } from '../lib/rtl';
 
 /** The leaf from the handoff (24×24 viewBox). */
 export const LEAF_PATH =
@@ -104,6 +105,6 @@ const styles = StyleSheet.create({
     color: colors.accent,
     fontFamily: appFonts.display,
     fontSize: typeScale.title,
-    textAlign: 'right',
+    ...textStart,
   },
 });

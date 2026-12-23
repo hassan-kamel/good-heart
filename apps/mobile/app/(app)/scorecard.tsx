@@ -4,6 +4,7 @@ import {
   FARD_KEYS,
   computeScore,
   fardScorePoints,
+  type MiscAdhkarKey,
   type QuranTierPages,
 } from '@good-heart/core';
 import { router } from 'expo-router';
@@ -38,19 +39,19 @@ import {
   ScreenHeader,
 } from '../../components/ui';
 import { copy, fardLabels } from '../../lib/copy';
-import { MISC_LABELS, jamaahCount, quranPages } from '../../lib/day-model';
+import { jamaahCount, quranPages } from '../../lib/day-model';
 import { useDay } from '../../lib/day-store';
 import { hijriLong } from '../../lib/hijri';
+import { getLocale } from '../../lib/i18n/locale-store';
 import { appFonts } from '../../lib/fonts';
 import {
-  daysAr,
   formatPoints,
   groupedNumber,
-  gregorianAr,
-  pagesAr,
-  weekdayAr,
+  gregorian,
+  weekday,
 } from '../../lib/format';
 import type { ScoreBreakdown, StreakSlice } from '../../lib/types';
+import { textStart } from '../../lib/rtl';
 
 const RING = 188;
 const STROKE = 13;
@@ -60,9 +61,10 @@ const STREAK_GOAL = 50;
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
-function joinAr(list: string[]): string {
-  if (list.length <= 1) return list.join('');
-  return `${list.slice(0, -1).join('، ')} و${list.at(-1)}`;
+function joinList(list: string[]): string {
+  const last = list.at(-1) ?? '';
+  if (list.length <= 1) return last;
+  return copy.listAnd(list.slice(0, -1).join(copy.comma), last);
 }
 
 /** «بطاقة اليوم» (handoff board 9): Heart ring progress. */
@@ -130,8 +132,8 @@ export default function ScorecardScreen() {
       icon: 'check',
       title: copy.fardGross,
       sub: [
-        jamaah.length ? `${jamaah.length} جماعة` : '',
-        alone.length ? `${alone.length} منفردة` : '',
+        jamaah.length ? copy.jamaahCount(jamaah.length) : '',
+        alone.length ? copy.aloneCount(alone.length) : '',
       ]
         .filter(Boolean)
         .join(' · '),
@@ -163,14 +165,14 @@ export default function ScorecardScreen() {
       key: 'quran',
       icon: 'book',
       title: copy.quran,
-      sub: pagesAr(quranPages(day.items)),
+      sub: copy.pagesCount(quranPages(day.items)),
       points: quran,
     });
   }
   if (b.misc !== 0) {
     const names = Object.entries(day.items.misc ?? {})
       .filter(([, on]) => on)
-      .map(([key]) => MISC_LABELS[key as keyof typeof MISC_LABELS])
+      .map(([key]) => copy.miscAdhkar[key as MiscAdhkarKey])
       .slice(0, 3);
     awards.push({
       key: 'misc',
@@ -203,7 +205,7 @@ export default function ScorecardScreen() {
     awards.push({
       key: `missed-${key}`,
       icon: 'x',
-      title: `${fardLabels[key]} ${status === 'qada' ? 'قضاء' : 'فائتة'}`,
+      title: `${fardLabels[key]} ${copy.prayerResults[status === 'qada' ? 'qada' : 'missed']}`,
       sub: copy.deduction,
       points: fardScorePoints(status, jamaahExpected),
     });
@@ -215,14 +217,19 @@ export default function ScorecardScreen() {
       ? [
           {
             met: true,
-            text: `${joinAr(jamaah.map((k) => fardLabels[k]))} جماعة`,
+            text: copy.prayedInJamaah(
+              joinList(jamaah.map((k) => fardLabels[k])),
+            ),
           },
         ]
       : []),
-    ...missed.map((k) => ({ met: false, text: `${fardLabels[k]} · فاتتك` })),
+    ...missed.map((k) => ({
+      met: false,
+      text: copy.prayerMissed(fardLabels[k]),
+    })),
     ...alone.map((k) => ({
       met: false,
-      text: `${fardLabels[k]} · صليتها منفردًا`,
+      text: copy.prayedAlone(fardLabels[k]),
     })),
     { met: extrasDone, text: copy.sunnahAndAdhkarDone },
   ];
@@ -248,13 +255,13 @@ export default function ScorecardScreen() {
         <ScreenHeader
           title={
             locked
-              ? `${copy.sealedScorecard} · ${weekdayAr(day.date)}`
-              : `${copy.scorecard} · ${weekdayAr(day.date)}`
+              ? `${copy.sealedScorecard} · ${weekday(day.date)}`
+              : `${copy.scorecard} · ${weekday(day.date)}`
           }
           subtitle={
             locked
               ? copy.sealedScorecardSub
-              : `${hijriLong(day.date, 'ar')} · ${gregorianAr(day.date)}`
+              : `${hijriLong(day.date, getLocale())} · ${gregorian(day.date)}`
           }
           onBack={() =>
             router.canGoBack() ? router.back() : router.navigate('/(app)/today')
@@ -334,7 +341,8 @@ export default function ScorecardScreen() {
             </View>
             {journey ? (
               <Meta tone="accent" center>
-                {copy.level} {journey.level} · {journey.stageNameAr}
+                {copy.level} {journey.level} ·{' '}
+                {copy.journeyStages[journey.stageId]}
               </Meta>
             ) : null}
           </Card>
@@ -401,7 +409,7 @@ export default function ScorecardScreen() {
             {toGoal > 0 ? (
               <Text style={styles.next}>
                 {copy.nextMilestone(
-                  daysAr(toGoal),
+                  copy.daysCount(toGoal),
                   copy.streakGoalName(STREAK_GOAL),
                 )}
               </Text>
@@ -449,14 +457,14 @@ const styles = StyleSheet.create({
     color: colors.muted,
     fontFamily: appFonts.uiBold,
     fontSize: 13,
-    textAlign: 'right',
+    ...textStart,
   },
   bold: {
     color: colors.text,
     flexShrink: 1,
     fontFamily: appFonts.uiBold,
     fontSize: typeScale.body,
-    textAlign: 'right',
+    ...textStart,
   },
   ringCard: { alignItems: 'center', gap: space.sm, paddingVertical: 20 },
   ring: { height: RING, width: RING },
@@ -508,6 +516,6 @@ const styles = StyleSheet.create({
     fontFamily: appFonts.ui,
     fontSize: typeScale.micro,
     marginTop: 10,
-    textAlign: 'right',
+    ...textStart,
   },
 });

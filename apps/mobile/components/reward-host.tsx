@@ -20,7 +20,7 @@ export function RewardHost() {
   const [queue, setQueue] = useState<CelebrationContent[]>([]);
   const saved = useRef(false);
   const stage = useRef('');
-  stage.current = journey?.stageNameAr ?? '';
+  stage.current = journey ? copy.journeyStages[journey.stageId] : '';
 
   const perfect = streaks?.perfectDay;
   const kept = perfect?.recent?.at(-1)?.state === 'done';

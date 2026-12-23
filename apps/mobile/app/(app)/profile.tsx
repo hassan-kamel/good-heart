@@ -49,21 +49,15 @@ import { BackupSection } from '../../components/backup-section';
 import { copy } from '../../lib/copy';
 import { useDay } from '../../lib/day-store';
 import { appFonts } from '../../lib/fonts';
-import { monthYearAr, pagesAr } from '../../lib/format';
+import { monthYear } from '../../lib/format';
 import { useLocale } from '../../lib/i18n/locale-context';
 import { previewSound, useSoundMode } from '../../lib/sound';
 import { SOUND_MODES } from '../../lib/sound-mode';
 import { useLoad } from '../../lib/use-load';
 import { weekFrom } from '../../lib/streaks';
 import type { BadgeListItem } from '../../lib/types';
+import { insetStart, padStart, textStart } from '../../lib/rtl';
 
-const RUNGS: Record<(typeof QURAN_TIER_PAGES)[number], string> = {
-  1: 'صفحة كل يوم',
-  2: 'صفحتان كل يوم',
-  5: '5 صفحات كل يوم',
-  10: '10 صفحات كل يوم',
-  20: 'جزء كل يوم',
-};
 const JUZ_PAGES = 20;
 const KHATM_LADDER = [
   {
@@ -222,7 +216,7 @@ export default function ProfileScreen() {
                 {[
                   name,
                   me?.memberSince
-                    ? copy.memberSince(monthYearAr(me.memberSince))
+                    ? copy.memberSince(monthYear(me.memberSince))
                     : '',
                 ]
                   .filter(Boolean)
@@ -247,7 +241,7 @@ export default function ProfileScreen() {
               </Chip>
             </View>
             <View style={styles.ladder}>
-              <View style={styles.ladderLine} aria-hidden />
+              <View style={[styles.ladderLine, insetStart(14)]} aria-hidden />
               {QURAN_TIER_PAGES.map((pages, index) => {
                 const state =
                   index < tierIndex
@@ -262,8 +256,8 @@ export default function ProfileScreen() {
                     ? copy.done
                     : state === 'cur'
                       ? pagesToday >= pages
-                        ? `أتممت ${pagesAr(pagesToday)} اليوم`
-                        : `اليوم: ${pagesToday} من ${pages}`
+                        ? copy.finishedToday(copy.pagesCount(pagesToday))
+                        : copy.todayCountOf(pagesToday, pages)
                       : state === 'next'
                         ? copy.nextLevel
                         : copy.locked;
@@ -292,7 +286,7 @@ export default function ProfileScreen() {
                         state === 'cur' && styles.rungCur,
                       ]}
                     >
-                      {RUNGS[pages]}
+                      {copy.quranRungs[pages]}
                     </Text>
                     <Text
                       style={[
@@ -313,7 +307,7 @@ export default function ProfileScreen() {
               <Text role="heading" aria-level={2} style={styles.h2}>
                 {copy.quranKhatmLadder}
               </Text>
-              <Chip tone="mute">{pagesAr(lifetimePages)}</Chip>
+              <Chip tone="mute">{copy.pagesCount(lifetimePages)}</Chip>
             </View>
             <Meta>{copy.quranKhatmLadderSub}</Meta>
             <View style={styles.khatmTrack}>
@@ -335,11 +329,13 @@ export default function ProfileScreen() {
                 const status =
                   rung.state === 'done'
                     ? rung.achievedOn
-                      ? monthYearAr(rung.achievedOn)
+                      ? monthYear(rung.achievedOn)
                       : copy.done
                     : rung.state === 'cur'
                       ? copy.pagesRemaining(
-                          pagesAr(Math.max(0, rung.target - lifetimePages)),
+                          copy.pagesCount(
+                            Math.max(0, rung.target - lifetimePages),
+                          ),
                         )
                       : copy.locked;
                 return (
@@ -390,7 +386,7 @@ export default function ProfileScreen() {
                       </View>
                     </View>
                     {rung.state === 'cur' ? (
-                      <View style={styles.khatmBar}>
+                      <View style={padStart(44)}>
                         <MilestoneProgress
                           current={rung.current}
                           target={rung.target}
@@ -472,13 +468,14 @@ export default function ProfileScreen() {
             <Card
               style={styles.rowCard}
               onPress={() => router.push('/(app)/journey')}
-              accessibilityLabel={`${copy.journey}، ${copy.level} ${journey.level}`}
+              accessibilityLabel={`${copy.journey}${copy.comma}${copy.level} ${journey.level}`}
             >
               <Icon name="sparkle" size={20} color={colors.accent} />
               <View style={styles.flex}>
                 <Text style={styles.bold}>{copy.journey}</Text>
                 <Meta>
-                  {copy.level} {journey.level} · {journey.stageNameAr}
+                  {copy.level} {journey.level} ·{' '}
+                  {copy.journeyStages[journey.stageId]}
                 </Meta>
               </View>
               <Icon name="chevronStart" size={16} color={colors.muted} />
@@ -655,20 +652,20 @@ const styles = StyleSheet.create({
     color: colors.text,
     fontFamily: appFonts.uiBold,
     fontSize: typeScale.section,
-    textAlign: 'right',
+    ...textStart,
   },
   h3: {
     color: colors.text,
     fontFamily: appFonts.uiBold,
     fontSize: typeScale.body,
     marginBottom: 4,
-    textAlign: 'right',
+    ...textStart,
   },
   cardTitle: {
     color: colors.muted,
     fontFamily: appFonts.uiBold,
     fontSize: 13,
-    textAlign: 'right',
+    ...textStart,
   },
   langCard: { gap: space.sm },
   langRow: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
@@ -677,7 +674,7 @@ const styles = StyleSheet.create({
     color: colors.text,
     fontFamily: appFonts.uiBold,
     fontSize: typeScale.caption,
-    textAlign: 'right',
+    ...textStart,
   },
   accent: { color: colors.accent },
   ladder: { position: 'relative' },
@@ -685,8 +682,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.border,
     bottom: 18,
     position: 'absolute',
-    // Physical side: react-native-web maps `start` to left even under dir=rtl.
-    right: 14,
     top: 18,
     width: 2,
   },
@@ -704,7 +699,6 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   khatmRung: { gap: 4, paddingBottom: 4 },
-  khatmBar: { paddingRight: 44 },
   rung: {
     alignItems: 'center',
     flexDirection: 'row',
@@ -736,7 +730,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: appFonts.ui,
     fontSize: typeScale.caption,
-    textAlign: 'right',
+    ...textStart,
   },
   rungCur: { fontFamily: appFonts.uiBold },
   rungStatus: {
@@ -766,7 +760,7 @@ const styles = StyleSheet.create({
     fontFamily: appFonts.uiBold,
     fontSize: typeScale.stat,
     fontVariant: ['tabular-nums'],
-    textAlign: 'right',
+    ...textStart,
   },
   rowCard: { alignItems: 'center', flexDirection: 'row', gap: space.md },
 });

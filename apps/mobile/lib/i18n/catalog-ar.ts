@@ -694,6 +694,116 @@ export const catalogAr = {
     },
   },
   hijriSuffix: 'هـ',
+  comma: '، ',
+  countOf: (n: number, of: number) => `${n} من ${of}`,
+  daysCount: (n: number) => {
+    if (n === 1) return 'يوم واحد';
+    if (n === 2) return 'يومان';
+    if (n >= 3 && n <= 10) return `${n} أيام`;
+    return n === 0 ? '0 يوم' : `${n} يومًا`;
+  },
+  // The unit alone, beside a large number.
+  dayUnit: (n: number) => {
+    if (n === 2) return 'يومان';
+    if (n >= 3 && n <= 10) return 'أيام';
+    return n >= 11 ? 'يومًا' : 'يوم';
+  },
+  pagesCount: (n: number) => {
+    if (n === 1) return 'صفحة واحدة';
+    if (n === 2) return 'صفحتان';
+    return n >= 3 && n <= 10 ? `${n} صفحات` : `${n} صفحة`;
+  },
+  pointsCount: (n: string) => `${n} نقطة`,
+  weekShort: (n: number) => `أ${n}`,
+  mainNav: 'التنقل الرئيسي',
+  questionMark: '؟',
+  prayersLogged: (n: number) => `${n} من 5 صلوات`,
+  prayerStatusLabel: (prayer: string) => `حالة صلاة ${prayer}`,
+  qadaEach: 'كل صلاة +3',
+  miscEach: 'كل ذكر +1',
+  quranRungs: {
+    1: 'صفحة كل يوم',
+    2: 'صفحتان كل يوم',
+    5: '5 صفحات كل يوم',
+    10: '10 صفحات كل يوم',
+    20: 'جزء كل يوم',
+  },
+  finishedToday: (amount: string) => `أتممت ${amount} اليوم`,
+  todayCountOf: (n: number, of: number) => `اليوم: ${n} من ${of}`,
+  prayerResults: {
+    jamaah: 'جماعة',
+    alone: 'منفردة',
+    qada: 'قضاء',
+    missed: 'فائتة',
+  },
+  jamaahCount: (n: number) => `${n} جماعة`,
+  aloneCount: (n: number) => `${n} منفردة`,
+  listAnd: (first: string, last: string) => `${first} و${last}`,
+  prayedInJamaah: (prayers: string) => `${prayers} جماعة`,
+  prayerMissed: (prayer: string) => `${prayer} · فاتتك`,
+  prayedAlone: (prayer: string) => `${prayer} · صليتها منفردًا`,
+  streakDayStates: {
+    done: 'مكتمل',
+    missed: 'فائت',
+    today: 'لم يكتمل بعد',
+    rest: 'معفى',
+    none: 'لا سجل',
+  },
+  rankSame: 'بلا تغيير',
+  rankUp: (n: number) => `صعد ${n}`,
+  rankDown: (n: number) => `نزل ${n}`,
+  nightActs: { qiyam: 'قيام الليل', witr: 'الوتر', wird: 'الورد' },
+  plannedOptions: {
+    planned_not_done: 'لم أُنجزه',
+    unplanned: 'دون تخطيط',
+    planned: 'بتخطيط',
+  },
+  plannedResults: {
+    planned: 'مخطط ومنجز',
+    unplanned: 'دون تخطيط',
+    planned_not_done: 'خُطط ولم يُنجز',
+  },
+  miscAdhkar: {
+    istighfar: 'الاستغفار',
+    salawat: 'الصلاة على النبي ﷺ',
+    tasbih: 'التسبيح',
+    tahlil: 'التهليل',
+    takbir: 'التكبير',
+    hawqala: 'الحوقلة',
+    basmala: 'البسملة',
+    ayat_kursi: 'آية الكرسي',
+    other: 'أذكار أخرى',
+  },
+  sunnahNames: {
+    fajr: 'سنة الفجر',
+    dhuhr_before: 'سنة الظهر القبلية',
+    dhuhr_after: 'سنة الظهر البعدية',
+    maghrib: 'سنة المغرب',
+    isha: 'سنة العشاء',
+    duha: 'صلاة الضحى',
+  },
+  adhkarAfter: (prayer: string) => `أذكار ${prayer}`,
+  quranRead: (pages: string) => `قرآن · ${pages}`,
+  perPage: '+1 لكل صفحة',
+  journeyStages: {
+    setting_out: 'الانطلاقة',
+    the_walk: 'المسير',
+    the_oasis: 'الواحة',
+    green_valley: 'الوادي الأخضر',
+    high_plateau: 'الهضبة',
+    the_horizon: 'الأفق',
+  },
+  gardenStageNames: {
+    seed: 'بذرة',
+    sprout: 'برعم',
+    seedling: 'شتلة',
+    young_plant: 'نبتة',
+    shrub: 'شجيرة',
+    young_tree: 'شجرة صغيرة',
+    fruiting_tree: 'شجرة مثمرة',
+    orchard: 'بستان',
+    oasis: 'واحة',
+  },
 } as const;
 
 type Widen<T> = T extends string

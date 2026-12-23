@@ -15,6 +15,7 @@ import {
 } from '../lib/prayer-times/location';
 import { PressableScale } from './motion';
 import { Card, Meta } from './ui';
+import { textStart } from '../lib/rtl';
 
 function sameSpot(a: ResolvedLocation, b: ResolvedLocation): boolean {
   return a.lat === b.lat && a.lng === b.lng;
@@ -135,7 +136,7 @@ const styles = StyleSheet.create({
     color: colors.text,
     fontFamily: appFonts.uiBold,
     fontSize: typeScale.section,
-    textAlign: 'right',
+    ...textStart,
   },
   grid: {
     flexDirection: 'row',
@@ -153,7 +154,7 @@ const styles = StyleSheet.create({
     color: colors.muted,
     fontFamily: appFonts.ui,
     fontSize: typeScale.caption,
-    textAlign: 'right',
+    ...textStart,
   },
   foot: {
     alignItems: 'center',
@@ -178,7 +179,6 @@ const styles = StyleSheet.create({
     fontFamily: appFonts.uiBold,
     fontSize: typeScale.section,
     fontVariant: ['tabular-nums'],
-    textAlign: 'right',
-    writingDirection: 'ltr',
+    ...textStart,
   },
 });

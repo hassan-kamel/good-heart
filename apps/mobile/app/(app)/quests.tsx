@@ -28,6 +28,7 @@ import { copy } from '../../lib/copy';
 import { requestBackup, useDay } from '../../lib/day-store';
 import { appFonts } from '../../lib/fonts';
 import type { QuestCard } from '../../lib/types';
+import { textStart } from '../../lib/rtl';
 
 function titleFor(card: QuestCard): string {
   return copy.questTitles[card.titleKey] ?? card.titleKey;
@@ -228,7 +229,7 @@ function QuestRow({
     <Enter index={index}>
       <Card
         style={[styles.row, recommended && brandCardGradient]}
-        accessibilityLabel={`${titleFor(card)}، ${actionLabel}`}
+        accessibilityLabel={`${titleFor(card)}${copy.comma}${actionLabel}`}
       >
         <View style={[styles.qIcon, done && styles.qIconDone]}>
           <Icon
@@ -291,20 +292,20 @@ const styles = StyleSheet.create({
     fontFamily: appFonts.ui,
     fontSize: typeScale.body,
     color: colors.muted,
-    textAlign: 'right',
+    ...textStart,
   },
   h2: {
     fontFamily: appFonts.uiBold,
     fontSize: typeScale.section,
     color: colors.text,
-    textAlign: 'right',
+    ...textStart,
     marginTop: space.sm,
   },
   meta: {
     fontFamily: appFonts.ui,
     fontSize: typeScale.caption,
     color: colors.muted,
-    textAlign: 'right',
+    ...textStart,
   },
   row: {
     flexDirection: 'row',
@@ -318,10 +319,10 @@ const styles = StyleSheet.create({
     fontFamily: appFonts.uiBold,
     fontSize: typeScale.body,
     color: colors.text,
-    textAlign: 'right',
+    ...textStart,
   },
   chips: {
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     flexWrap: 'wrap',
     gap: space.xs,
   },

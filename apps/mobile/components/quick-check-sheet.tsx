@@ -21,6 +21,7 @@ import { copy, fardLabels } from '../lib/copy';
 import { useDay } from '../lib/day-store';
 import { appFonts } from '../lib/fonts';
 import { formatPoints } from '../lib/format';
+import { inputDirection } from '../lib/rtl';
 import { setRecapDraft } from '../lib/recap-draft';
 import { formatTimer, useVoiceCapture } from '../lib/use-voice';
 import { candidatePoints, describeCandidate } from '../lib/voice';
@@ -125,8 +126,7 @@ export function QuickCheckSheet({
               placeholderTextColor={colors.placeholder}
               accessibilityLabel={copy.typeInstead}
               multiline
-              textAlign="right"
-              style={styles.input}
+              style={[styles.input, inputDirection()]}
             />
           )}
           {voice.error ? <Text style={styles.error}>{voice.error}</Text> : null}
@@ -232,7 +232,6 @@ const styles = StyleSheet.create({
     minHeight: 96,
     padding: 14,
     textAlignVertical: 'top',
-    writingDirection: 'rtl',
   },
   error: {
     color: colors.negative,

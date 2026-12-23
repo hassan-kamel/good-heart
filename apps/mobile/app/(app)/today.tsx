@@ -53,13 +53,12 @@ import { authStorage } from '../../lib/storage';
 import { weekFrom } from '../../lib/streaks';
 import { appFonts } from '../../lib/fonts';
 import {
-  dayUnitAr,
-  daysAr,
   formatPoints,
-  gregorianAr,
+  gregorian,
   groupedNumber,
-  weekdayAr,
+  weekday,
 } from '../../lib/format';
+import { textStart } from '../../lib/rtl';
 
 const FIRST_HINT_KEY = 'goodheart.first-hint-dismissed.v1';
 
@@ -204,9 +203,9 @@ export default function TodayScreen() {
         }
       >
         <ScreenHeader
-          eyebrow={`${weekdayAr(day.date)} · ${hijriLong(day.date, locale)}`}
+          eyebrow={`${weekday(day.date)} · ${hijriLong(day.date, locale)}`}
           title={copy.today}
-          subtitle={gregorianAr(day.date)}
+          subtitle={gregorian(day.date)}
           trailing={
             <IconButton
               icon="profile"
@@ -222,7 +221,7 @@ export default function TodayScreen() {
           <Enter index={0}>
             <Card
               onPress={goProfile}
-              accessibilityLabel={`${copy.fivePrayers}، ${daysAr(fiveStreak)}، ${heroText}`}
+              accessibilityLabel={`${copy.fivePrayers}${copy.comma}${copy.daysCount(fiveStreak)}${copy.comma}${heroText}`}
               style={[styles.flameCard, brandCardGradient]}
             >
               <View style={styles.skRow}>
@@ -233,7 +232,10 @@ export default function TodayScreen() {
                   <Text style={styles.kLabel}>{copy.fivePrayers}</Text>
                   <Text style={styles.meta}>{heroText}</Text>
                 </View>
-                <StreakPill count={shownStreak} unit={dayUnitAr(fiveStreak)} />
+                <StreakPill
+                  count={shownStreak}
+                  unit={copy.dayUnit(fiveStreak)}
+                />
               </View>
               {week.length > 0 ? <StreakWeek days={week} /> : null}
             </Card>
@@ -324,7 +326,7 @@ export default function TodayScreen() {
               wide
               icon="chart"
               label={copy.journey}
-              value={`${copy.level} ${journey.level} · ${journey.stageNameAr}`}
+              value={`${copy.level} ${journey.level} · ${copy.journeyStages[journey.stageId]}`}
               sub={`${groupedNumber(journey.totalXp)} ${copy.steps}`}
               progress={journeyProgress(journey)}
               onPress={() => router.push('/(app)/journey')}
@@ -334,14 +336,14 @@ export default function TodayScreen() {
             <ProgressTile
               icon="trophy"
               label={copy.perfectDayStreak}
-              value={`${perfectCount} ${dayUnitAr(perfectCount)}`}
+              value={`${perfectCount} ${copy.dayUnit(perfectCount)}`}
               onPress={() => router.push('/(app)/history')}
             />
             <ProgressTile
               icon="book"
               label={copy.quranLevel}
               value={`${copy.level} ${tierLevel}`}
-              sub={daysAr(streaks?.quranTier.current ?? 0)}
+              sub={copy.daysCount(streaks?.quranTier.current ?? 0)}
               onPress={goProfile}
             />
           </View>
@@ -370,12 +372,12 @@ export default function TodayScreen() {
             <Card
               style={styles.yCard}
               onPress={() => router.push('/(app)/history')}
-              accessibilityLabel={`${copy.yesterday}، ${yesterday.total} ${copy.pointsUnit}`}
+              accessibilityLabel={`${copy.yesterday}${copy.comma}${yesterday.total} ${copy.pointsUnit}`}
             >
               <View>
                 <Text style={styles.bold}>{copy.yesterday}</Text>
                 <Text style={styles.meta}>
-                  {weekdayAr(yesterday.date)} · {yesterday.percent}%
+                  {weekday(yesterday.date)} · {yesterday.percent}%
                 </Text>
               </View>
               <Chip tone={yesterday.total < 0 ? 'negative' : 'positive'}>
@@ -428,7 +430,7 @@ function ProgressTile({
   return (
     <Card
       onPress={onPress}
-      accessibilityLabel={`${label}، ${value}${sub ? `، ${sub}` : ''}`}
+      accessibilityLabel={`${label}${copy.comma}${value}${sub ? `${copy.comma}${sub}` : ''}`}
       style={[styles.tile, wide ? styles.tileWide : styles.tileHalf]}
     >
       <View style={styles.tileHead}>
@@ -467,14 +469,14 @@ const styles = StyleSheet.create({
     color: colors.muted,
     fontFamily: appFonts.uiBold,
     fontSize: typeScale.caption,
-    textAlign: 'right',
+    ...textStart,
   },
   meta: {
     color: colors.muted,
     fontFamily: appFonts.ui,
     fontSize: typeScale.caption,
     lineHeight: typeScale.caption * 1.5,
-    textAlign: 'right',
+    ...textStart,
   },
   metaInline: {
     color: colors.muted,
@@ -487,7 +489,7 @@ const styles = StyleSheet.create({
     color: colors.muted,
     fontFamily: appFonts.uiBold,
     fontSize: 13,
-    textAlign: 'right',
+    ...textStart,
   },
   num: {
     color: colors.text,
@@ -495,7 +497,7 @@ const styles = StyleSheet.create({
     fontSize: typeScale.stat,
     fontVariant: ['tabular-nums'],
     lineHeight: typeScale.stat * 1.2,
-    textAlign: 'right',
+    ...textStart,
   },
   journeyChip: {
     alignItems: 'center',
@@ -507,7 +509,7 @@ const styles = StyleSheet.create({
     color: colors.text,
     fontFamily: appFonts.uiBold,
     fontSize: typeScale.body,
-    textAlign: 'right',
+    ...textStart,
   },
   secTitle: {
     alignItems: 'center',
@@ -520,13 +522,13 @@ const styles = StyleSheet.create({
     color: colors.text,
     fontFamily: appFonts.uiBold,
     fontSize: typeScale.section,
-    textAlign: 'right',
+    ...textStart,
   },
   bold: {
     color: colors.text,
     fontFamily: appFonts.uiBold,
     fontSize: typeScale.body,
-    textAlign: 'right',
+    ...textStart,
   },
   yCard: {
     alignItems: 'center',
@@ -557,14 +559,14 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: appFonts.uiBold,
     fontSize: 13,
-    textAlign: 'right',
+    ...textStart,
   },
   tileValue: {
     color: colors.text,
     fontFamily: appFonts.uiBold,
     fontSize: typeScale.body,
     lineHeight: typeScale.body * 1.4,
-    textAlign: 'right',
+    ...textStart,
   },
   recap: {
     alignItems: 'center',

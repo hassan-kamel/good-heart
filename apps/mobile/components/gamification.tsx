@@ -17,6 +17,7 @@ import { brandCardGradient, goldCardGradient, micGradient } from './gradient';
 import { Icon, type IconName } from './icons';
 import { enter, popIn } from './motion';
 import { Avatar, Chip, ProgressBar } from './ui';
+import { textStart } from '../lib/rtl';
 
 /*
  * Gamification patterns ported from Trophy UI (ui.trophy.so) anatomy into
@@ -86,8 +87,8 @@ export function StreakWeek({
       style={styles.week}
       accessible
       accessibilityLabel={`${copy.last7Days}: ${days
-        .map((d) => `${d.label} ${stateLabel(d.state)}`)
-        .join('، ')}`}
+        .map((d) => `${d.label} ${copy.streakDayStates[d.state]}`)
+        .join(copy.comma)}`}
     >
       {days.map((day, index) => {
         const isToday = index === days.length - 1;
@@ -137,21 +138,6 @@ export function StreakWeek({
   );
 }
 
-function stateLabel(state: StreakDayState): string {
-  switch (state) {
-    case 'done':
-      return 'مكتمل';
-    case 'missed':
-      return 'فائت';
-    case 'today':
-      return 'لم يكتمل بعد';
-    case 'rest':
-      return 'معفى';
-    case 'none':
-      return 'لا سجل';
-  }
-}
-
 /**
  * Streak badge tile (Trophy Streak Badge): broken streaks are greyed with the
  * number struck through and «انتهت»; a streak that grew today is gold-tinted
@@ -175,7 +161,7 @@ export function StreakBadge({
         state === 'up' && styles.badgeUp,
       ]}
       accessible
-      accessibilityLabel={`${title}، ${length}${broken ? `، ${copy.ended}` : state === 'up' ? '، +1' : ''}`}
+      accessibilityLabel={`${title}${copy.comma}${length}${broken ? `${copy.comma}${copy.ended}` : state === 'up' ? `${copy.comma}+1` : ''}`}
     >
       <FlameTile size={36} muted={broken} />
       <Text style={[styles.badgeNum, broken && styles.badgeNumBroken]}>
@@ -420,7 +406,7 @@ export function MilestoneProgress({
         <Text style={styles.barLabelText}>
           {showPercent
             ? progressLabel(current, target)
-            : `${current} من ${target}`}
+            : copy.countOf(current, target)}
         </Text>
       </View>
       <ProgressBar percent={percent} height={6} tone="gradient" label={label} />
@@ -533,7 +519,7 @@ export function BadgeShelf({ badges }: { badges: readonly Milestone[] }) {
           key={b.key}
           style={styles.shelfItem}
           accessible
-          accessibilityLabel={`${b.title}${b.isNew ? `، ${copy.tagNew}` : ''}`}
+          accessibilityLabel={`${b.title}${b.isNew ? `${copy.comma}${copy.tagNew}` : ''}`}
         >
           <BadgeSeal icon={b.icon} earned />
           {b.isNew ? (
@@ -622,8 +608,10 @@ export function RankChange({ delta }: { delta: number }) {
       accessible
       accessibilityLabel={
         tone === 'same'
-          ? 'بلا تغيير'
-          : `${tone === 'up' ? 'صعد' : 'نزل'} ${Math.abs(delta)}`
+          ? copy.rankSame
+          : tone === 'up'
+            ? copy.rankUp(Math.abs(delta))
+            : copy.rankDown(Math.abs(delta))
       }
     >
       {tone === 'same' ? (
@@ -677,7 +665,7 @@ export function RankRow({
         isMe && styles.rankRowMe,
       ]}
       accessible
-      accessibilityLabel={`${rank}، ${name}${isMe ? ` ${copy.you}` : ''}، ${groupedNumber(points)} نقطة`}
+      accessibilityLabel={`${rank}${copy.comma}${name}${isMe ? ` ${copy.you}` : ''}${copy.comma}${copy.pointsCount(groupedNumber(points))}`}
     >
       <Text style={[styles.rank, rankTone === 'gold' && styles.rankGold]}>
         {rank}
@@ -786,7 +774,7 @@ const styles = StyleSheet.create({
     color: colors.muted,
     fontFamily: appFonts.ui,
     fontSize: typeScale.caption,
-    textAlign: 'right',
+    ...textStart,
   },
   mutedText: { color: colors.muted },
   negativeText: { color: colors.negative },
@@ -802,7 +790,7 @@ const styles = StyleSheet.create({
     color: colors.muted,
     fontFamily: appFonts.uiBold,
     fontSize: 13,
-    textAlign: 'right',
+    ...textStart,
   },
   flame: {
     alignItems: 'center',
@@ -955,14 +943,14 @@ const styles = StyleSheet.create({
     fontSize: typeScale.hero,
     fontVariant: ['tabular-nums'],
     lineHeight: typeScale.hero,
-    textAlign: 'right',
+    ...textStart,
   },
   skUnit: {
     color: colors.muted,
     fontFamily: appFonts.ui,
     fontSize: typeScale.caption,
     marginTop: 4,
-    textAlign: 'right',
+    ...textStart,
   },
   stats: { flexDirection: 'row', gap: 10, marginTop: space.lg },
   stat: {
@@ -978,13 +966,13 @@ const styles = StyleSheet.create({
     fontSize: typeScale.section,
     fontVariant: ['tabular-nums'],
     lineHeight: typeScale.section * 1.2,
-    textAlign: 'right',
+    ...textStart,
   },
   statLabel: {
     color: colors.muted,
     fontFamily: appFonts.ui,
     fontSize: typeScale.micro,
-    textAlign: 'right',
+    ...textStart,
   },
   how: {
     borderColor: colors.borderSoft,
@@ -1023,7 +1011,7 @@ const styles = StyleSheet.create({
     fontFamily: appFonts.ui,
     fontSize: typeScale.caption,
     lineHeight: typeScale.caption * 1.5,
-    textAlign: 'right',
+    ...textStart,
   },
   pb: {
     alignItems: 'center',
@@ -1075,13 +1063,13 @@ const styles = StyleSheet.create({
     color: colors.text,
     fontFamily: appFonts.uiBold,
     fontSize: typeScale.caption,
-    textAlign: 'right',
+    ...textStart,
   },
   awSub: {
     color: colors.muted,
     fontFamily: appFonts.ui,
     fontSize: typeScale.micro,
-    textAlign: 'right',
+    ...textStart,
   },
   awTotal: {
     alignItems: 'center',
@@ -1120,7 +1108,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: appFonts.ui,
     fontSize: 13,
-    textAlign: 'right',
+    ...textStart,
   },
   reqTextNo: { color: colors.muted },
   barLabel: {
@@ -1236,7 +1224,7 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     fontFamily: appFonts.uiBold,
     fontSize: 15,
-    textAlign: 'right',
+    ...textStart,
   },
   msDate: {
     color: colors.muted,
@@ -1249,7 +1237,7 @@ const styles = StyleSheet.create({
     fontFamily: appFonts.ui,
     fontSize: 13,
     lineHeight: 13 * 1.5,
-    textAlign: 'right',
+    ...textStart,
   },
   msBar: { marginTop: 4 },
   chg: {
@@ -1321,7 +1309,7 @@ const styles = StyleSheet.create({
     color: colors.muted,
     fontFamily: appFonts.ui,
     fontSize: typeScale.micro,
-    textAlign: 'right',
+    ...textStart,
   },
   bylineAccent: { color: colors.accent, fontFamily: appFonts.uiBold },
   rankPoints: {
