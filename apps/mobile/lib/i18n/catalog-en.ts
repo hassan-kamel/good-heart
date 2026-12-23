@@ -99,6 +99,23 @@ export const catalogEn = {
   creditsLicense: (license: string) => `License: ${license}`,
   creditsEdited: 'We trimmed the silence and levelled the loudness.',
   creditsSource: 'Source',
+  about: 'About',
+  aboutVersion: (version: string) => `Version ${version}`,
+  aboutBody:
+    'A daily worship log for the five prayers, Quran and adhkar. Free, with no internet or account needed.',
+  aboutPrivacyTitle: 'Your privacy',
+  aboutPrivacyBody:
+    'Your log is kept on your phone, and the app never sends it anywhere. Backups are saved where you choose.',
+  aboutOpenTitle: 'Open source',
+  aboutOpenBody:
+    'The app is licensed under GPL-3.0: you may use, study, change and share it, and any version that is shared stays open under the same license.',
+  aboutLinks: {
+    website: 'App website',
+    source: 'Source code',
+    issues: 'Report a problem',
+    license: 'License text',
+  },
+  aboutLinksHint: 'Links open in your browser and need internet.',
   language: 'Language',
   languageAr: 'العربية',
   languageEn: 'English',

@@ -31,6 +31,7 @@ const HIDDEN = [
   'journey',
   'badges',
   'credits',
+  'about',
   'quests',
   'garden',
   'profile',

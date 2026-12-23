@@ -100,6 +100,23 @@ export const catalogAr = {
   creditsLicense: (license: string) => `الترخيص: ${license}`,
   creditsEdited: 'قصصنا الصمت ووحّدنا مستوى الصوت.',
   creditsSource: 'المصدر',
+  about: 'عن التطبيق',
+  aboutVersion: (version: string) => `الإصدار ${version}`,
+  aboutBody:
+    'سجل يومي لمحاسبة النفس: الصلوات الخمس والقرآن والأذكار. مجاني، ويعمل دون إنترنت ودون حساب.',
+  aboutPrivacyTitle: 'خصوصيتك',
+  aboutPrivacyBody:
+    'سجلك محفوظ على هاتفك، ولا يرسله التطبيق إلى أي مكان. النسخ الاحتياطية تُحفظ حيث تختار أنت.',
+  aboutOpenTitle: 'مفتوح المصدر',
+  aboutOpenBody:
+    'التطبيق برخصة GPL-3.0: لك أن تستخدمه وتدرسه وتعدّله وتشاركه، وتبقى النسخ التي تُنشر منه مفتوحة بالرخصة نفسها.',
+  aboutLinks: {
+    website: 'موقع التطبيق',
+    source: 'الشيفرة المصدرية',
+    issues: 'أبلغ عن مشكلة',
+    license: 'نص الرخصة',
+  },
+  aboutLinksHint: 'تفتح الروابط في المتصفح وتحتاج إلى إنترنت.',
   language: 'اللغة',
   languageAr: 'العربية',
   languageEn: 'English',
