@@ -9,7 +9,7 @@ keep.
   <img src="docs/media/demo.gif" alt="Logging the five prayers on a new install, then the celebration" width="300">
 </p>
 
-<p align="center"><a href="docs/media/demo.mp4">Watch the full silent demo (40 seconds, MP4)</a></p>
+<p align="center"><a href="docs/media/demo.mp4">Watch the full silent demo (36 seconds, MP4)</a></p>
 
 - A new install opens straight on Today. Tap each prayer once you've prayed it.
 - The five-prayers streak grows on every day all five are prayed: in congregation, alone or
@@ -31,6 +31,12 @@ The app's interface is Arabic by default; English is available under Profile →
 |                                History                                 |                            Badges                             |                              Garden                               |                                   Profile                                    |
 | :--------------------------------------------------------------------: | :-----------------------------------------------------------: | :---------------------------------------------------------------: | :--------------------------------------------------------------------------: |
 | <img src="docs/media/05-history.png" alt="Weekly history" width="180"> | <img src="docs/media/06-badges.png" alt="Badges" width="180"> | <img src="docs/media/07-garden.png" alt="The garden" width="180"> | <img src="docs/media/08-profile.png" alt="Profile with streaks" width="180"> |
+
+The same app in English, and the About screen:
+
+|                                              Today in English                                               |                                    History in English                                     |                                                        About                                                         |
+| :---------------------------------------------------------------------------------------------------------: | :---------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------------------: |
+| <img src="docs/media/09-today-english.png" alt="Today in English with all five prayers logged" width="240"> | <img src="docs/media/10-history-english.png" alt="Weekly history in English" width="240"> | <img src="docs/media/11-about-english.png" alt="The About screen with the version, privacy and license" width="240"> |
 
 ## Install
 
